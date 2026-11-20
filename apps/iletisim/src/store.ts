@@ -21,8 +21,8 @@ import { config } from "./config.js";
  * ## Saklama suresi
  *
  * Mesajlar 90 gun saklanir, sonra silinir (gizlilik sayfasi bunu taahhut eder).
- * `purgeOld` modul yuklenirken bir kez ve her `saveMessage` oncesinde calisir;
- * ayri bir zamanlayici/cron yoktur.
+ * `purgeOld` modul yuklenirken, her `saveMessage` oncesinde ve gunde bir kez
+ * (unref'li setInterval) calisir; cron yoktur.
  */
 
 /** Mesaj saklama suresi (gun). */
@@ -78,6 +78,18 @@ export function purgeOld(now: Date = new Date()): number {
 }
 
 purgeOld();
+
+// Hizmet uzun sure mesaj almadan calissa da silme gerceklesir; unref ile surec kapanmayi engellemez.
+setInterval(
+  () => {
+    try {
+      purgeOld();
+    } catch (err) {
+      console.error("purgeOld basarisiz:", err);
+    }
+  },
+  24 * 60 * 60 * 1000,
+).unref();
 
 export function saveMessage(message: NewMessage): number {
   purgeOld();

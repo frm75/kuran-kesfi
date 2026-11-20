@@ -14,6 +14,8 @@
     create 0600 www www
     sharedscripts
     postrotate
-        [ -s /www/server/nginx/logs/nginx.pid ] && kill -USR1 "$(cat /www/server/nginx/logs/nginx.pid)"
+        if [ -s /www/server/nginx/logs/nginx.pid ]; then
+            kill -USR1 "$(cat /www/server/nginx/logs/nginx.pid)"
+        fi
     endscript
 }
