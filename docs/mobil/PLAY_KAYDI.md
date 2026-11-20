@@ -111,9 +111,9 @@ Play Console > Uygulama içeriği > Veri güvenliği. Yanıtlar kodla ve gizlili
 **IP adresi (Cihaz veya diğer kimlikler) beyan edilir.** Web sunucusu her istek için olağan erişim günlüğü
 tutar (istek zamanı, istenen adres, yanıt kodu, **IP adresi**, tarayıcı bilgisi). Play bunu sunucu tarafında
 toplama sayar. Kendi sunucunuzdaki günlük için yanıtlar: aktarımda şifreli, amaç güvenlik/işletim; paylaşım yalnızca aşağıdaki Esri durumu için geçerlidir. **"Geçici işleme"
-(ephemeral) olarak işaretlemeyin**: gizlilik metni (`gizlilik.astro`, "Sunucu erişim günlükleri") günlüklerin
-saklanma süresini vermiyor (`DOĞRULA` notu açık), yani süre belirsiz. Gerçek süre (ör. 7 gün) öğrenilip
-metne yazılırsa ve istek işlenir işlenmez atılıyorsa bu karar yeniden değerlendirilebilir.
+(ephemeral) olarak işaretlemeyin**: gizlilik metni (`gizlilik.astro`, "Sunucu erişim günlükleri") günlükleri
+30 gün saklar (logrotate: `infra/logrotate/kurankesfi.tr`); istek işlenir işlenmez atılmadığı için veri
+kalıcı sayılır. İletişim formu mesajları 90 gün saklanır, sonra silinir (`apps/iletisim/src/store.ts`).
 
 **Erişim günlüğü istenen adresi de yazar; "Uygulama etkinliği" kararı sizindir.** Günlükteki her satırda
 IP adresinin yanında **istenen adres** (ör. `/bakara-suresi/153`, `/ibadet/kible`) durur. Bu, hangi IP'nin

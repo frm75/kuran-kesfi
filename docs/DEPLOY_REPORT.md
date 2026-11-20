@@ -932,11 +932,15 @@ Lisanslar `sdkmanager --licenses` ile kabul edildi. Hiçbir servis başlatılmad
 
 # Bekleyen canlı uygulama — nginx (Android Task 6, 2026-11-20)
 
-Depodaki `infra/nginx/kurankesfi.tr.conf` değişti, **canlıya henüz uygulanmadı** (kontrolcü onayla uygular):
+Depodaki `infra/nginx/kurankesfi.tr.conf` değişti. **nginx 2026-11-20'de canlıya uygulandı** (yedek: `kurankesfi.tr.conf.bak.20261120`). Değişiklikler:
 
 - `$kesif_csp` map'indeki her satıra `worker-src 'self'` eklendi; yeni `~^/ibadet(/|\.html$|$)` satırı (script-src 'self', worker-src 'self', connect-src 'self', harici kaynak yok).
 - Yeni `$kesif_pp` map'i; `Permissions-Policy` başlığı bu değişkeni kullanır (`/ibadet` için `geolocation=(self)`, diğer her yerde `geolocation=()`).
 - `location = /sw.js { expires -1; }`.
 
 Uygulama sırası: yedek `/www/server/panel/vhost/nginx/kurankesfi.tr.conf.bak.20261120` → depo dosyasını kopyala → `nginx -t` → reload → `pnpm build` → `pnpm run deploy` (duman testi yeni CSP/PP satırlarını denetler).
-`/gizlilik` metni kullanıcı onayı bekliyor; sayfa depoda ama onaydan önce yayınlanmamalı (DOĞRULA yorumları kaynakta).
+`/gizlilik` metni kullanıcı onayıyla kesinleşti (2026-11-20); DOĞRULA yorumları kalmadı.
+
+**Logrotate (bekliyor):** gizlilik sayfası erişim günlükleri için 30 gün taahhüt eder. Kurulum:
+`sudo cp infra/logrotate/kurankesfi.tr /etc/logrotate.d/kurankesfi.tr` ardından `sudo logrotate -d /etc/logrotate.d/kurankesfi.tr` ile deneme.
+İletişim mesajlarının 90 günlük silmesi `apps/iletisim` içinde kodda uygulanır; servisin yeniden başlatılması gerekir.

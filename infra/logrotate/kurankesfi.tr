@@ -1,0 +1,19 @@
+# Erişim ve hata günlüklerini 30 gün saklar, sonra siler.
+# Neden: /gizlilik sayfası "sunucu erişim günlükleri 30 gün saklanır" taahhüdü verir.
+# Kurulum (kontrolcü yapar): sudo cp infra/logrotate/kurankesfi.tr /etc/logrotate.d/kurankesfi.tr
+/www/wwwlogs/kurankesfi.tr.log /www/wwwlogs/kurankesfi.tr.error.log {
+    daily
+    rotate 30
+    maxage 30
+    missingok
+    notifempty
+    compress
+    delaycompress
+    dateext
+    su www www
+    create 0600 www www
+    sharedscripts
+    postrotate
+        [ -s /www/server/nginx/logs/nginx.pid ] && kill -USR1 "$(cat /www/server/nginx/logs/nginx.pid)"
+    endscript
+}

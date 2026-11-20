@@ -17,7 +17,16 @@ import { config } from "./config.js";
  * IP adresi, tarayici bilgisi, referans adresi SAKLANMAZ (plan 1.2, 1.3:
  * davranis verisi toplanmaz, profil olusturulmaz). Hiz siniri icin IP yalnizca
  * BELLEKTE ve gecici tutulur, diske yazilmaz.
+ *
+ * ## Saklama suresi
+ *
+ * Mesajlar 90 gun saklanir, sonra silinir (gizlilik sayfasi bunu taahhut eder).
+ * `purgeOld` modul yuklenirken bir kez ve her `saveMessage` oncesinde calisir;
+ * ayri bir zamanlayici/cron yoktur.
  */
+
+/** Mesaj saklama suresi (gun). */
+export const SAKLAMA_GUN = 90;
 
 export type MessageKind = "oneri" | "duzeltme" | "iletisim";
 
@@ -57,10 +66,21 @@ const insert = db.prepare(`
   VALUES (@createdAt, @kind, @verseRef, @name, @email, @body)
 `);
 
+const deleteOld = db.prepare("DELETE FROM message WHERE created_at < ?");
+
 const markSent = db.prepare("UPDATE message SET mail_sent = 1, mail_error = NULL WHERE id = ?");
 const markFailed = db.prepare("UPDATE message SET mail_sent = 0, mail_error = ? WHERE id = ?");
 
+/** SAKLAMA_GUN'den eski mesajlari siler; silinen satir sayisini dondurur. */
+export function purgeOld(now: Date = new Date()): number {
+  const cutoff = new Date(now.getTime() - SAKLAMA_GUN * 24 * 60 * 60 * 1000).toISOString();
+  return Number(deleteOld.run(cutoff).changes);
+}
+
+purgeOld();
+
 export function saveMessage(message: NewMessage): number {
+  purgeOld();
   const result = insert.run({ ...message, createdAt: new Date().toISOString() });
   return Number(result.lastInsertRowid);
 }

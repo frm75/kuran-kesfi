@@ -3,10 +3,11 @@ import Base from "~/layouts/Base.astro";
 import { CONTACT } from "~/lib/site";
 
 /**
- * Gizlilik — TASLAK (Task 6, Android uygulaması).
+ * Gizlilik (Android uygulaması ile birlikte).
  *
- * Metin kullanıcı onayı almadan yayınlanmaz. `DOĞRULA` yorumları, kodda ya da
- * depoda doğrulanamayan cümleleri işaretler; onaydan önce giderilmeli.
+ * Kullanıcı onayı: 2026-11-20. Saklama süreleri: iletişim mesajları 90 gün
+ * (apps/iletisim/src/store.ts `SAKLAMA_GUN`), erişim günlükleri 30 gün
+ * (infra/logrotate/kurankesfi.tr). Süreler değişirse bu sayfa da değişmeli.
  */
 ---
 
@@ -46,7 +47,6 @@ import { CONTACT } from "~/lib/site";
         Hesap açılmaz, giriş yapılmaz. Analitik aracı, reklam ağı ya da izleme
         betiği yoktur; üçüncü taraftan betik ya da yazı tipi yüklenmez. Tek
         istisna aşağıda "Uydu harita katmanı" başlığında anlatılıyor. Çerez ile sizi tanıyan bir sistem kurulmaz.
-        {/* DOĞRULA: "çerez kullanılmaz" iddiası: nginx ve sayfalar çerez yazmıyor görünüyor ama canlı yanıtlarda Set-Cookie başlığı denetlenmedi. */}
       </p>
     </section>
 
@@ -56,17 +56,17 @@ import { CONTACT } from "~/lib/site";
         <a href="/iletisim">İletişim formunu</a> kullanırsanız yazdığınız mesaj,
         konu türü, (yazdıysanız) ayet numarası, adınız ve e-posta adresiniz bize
         ulaşır ve sunucuda saklanır. Bu veriler yalnızca size yanıt vermek ve
-        bildirdiğiniz düzeltmeyi işlemek için kullanılır. Mesaj ayrıca e-posta
-        yoluyla ekibimize iletilir. IP adresiniz, tarayıcı bilginiz ve geldiğiniz
+        bildirdiğiniz düzeltmeyi işlemek için kullanılır. Mesaj, e-posta
+        altyapısı hizmeti aldığımız sağlayıcı üzerinden ekibimize iletilir. Sunucudaki
+        kayıt 90 gün sonra kendiliğinden silinir; ekibimize iletilen e-posta
+        kopyası da en geç 90 gün içinde silinir. IP adresiniz, tarayıcı bilginiz ve geldiğiniz
         adres kaydedilmez; kötüye kullanımı önleyen hız sınırı için IP adresinin
         karması yalnızca bellekte, geçici olarak tutulur ve diske yazılmaz.
-        {/* DOĞRULA: Mesajların ne kadar süre saklandığı. Kodda silme ya da saklama süresi yok (apps/iletisim/src/store.ts); kayıtlar silinmedikçe kalır. Gerçek süreyi yazın: "yanıtlandıktan sonra X ay" gibi. */}
-        {/* DOĞRULA: E-posta iletimi esfasoft SMTP altyapısı üzerinden yapılıyor (apps/iletisim/src/mailer.ts); bu aracının adının metinde anılıp anılmayacağına karar verin. */}
       </p>
       <p>
         Verilerinizin silinmesini ya da düzeltilmesini yukarıdaki e-posta
-        adresinden isteyebilirsiniz.
-        {/* DOĞRULA: KVKK kapsamındaki başvuru hakları ve yanıt süresi için hukuki metin gerekiyorsa buraya eklenmeli. */}
+        adresinden isteyebilirsiniz; ayrıntılar için aşağıdaki
+        "KVKK aydınlatma metni" bölümüne bakın.
       </p>
     </section>
 
@@ -78,10 +78,8 @@ import { CONTACT } from "~/lib/site";
         Bu günlükler yalnızca işletim güvenliği ve hata ayıklama içindir;
         profil çıkarmak ya da reklam için kullanılmaz ve üçüncü kişilerle
         paylaşılmaz. Statik dosyalar (<code>/_astro/</code>, yazı tipleri,
-        görseller) için günlük tutulmaz.
-        {/* DOĞRULA: Günlük biçimi nginx varsayılanıdır (access_log /www/wwwlogs/kurankesfi.tr.log, log_format belirtilmemiş); alanlar buna göre yazıldı. */}
-        {/* DOĞRULA: Günlüklerin saklanma süresi. DEPLOY_REPORT.md yalnızca günlük yolunu veriyor; döndürme/silme ayarı (logrotate, panel ayarı) depoda yok. Gerçek süreyi yazın. */}
-        {/* DOĞRULA: "üçüncü kişilerle paylaşılmaz" ve "yalnızca güvenlik içindir" ifadeleri kurumsal politika beyanıdır; kodla doğrulanamaz. */}
+        görseller) için günlük tutulmaz. Günlükler 30 gün saklanır, sonra
+        kendiliğinden silinir.
       </p>
     </section>
 
@@ -92,7 +90,6 @@ import { CONTACT } from "~/lib/site";
         alan adından yüklenir. Bu bizim kendi alan adımızdır; ancak dosyalar bir
         bulut depolama hizmetinden sunulduğu için o isteklerin sunucu günlüğü
         ayrıca tutulabilir.
-        {/* DOĞRULA: medya.kurankesfi.tr'nin arkasındaki hizmet (nginx.conf ve kodda R2 anılıyor) ve onun günlük/saklama politikası; sağlayıcı adı ve ülke bilgisi yazılacaksa buradan eklenmeli. */}
       </p>
     </section>
 
@@ -129,6 +126,67 @@ import { CONTACT } from "~/lib/site";
         zamanları) tarayıcınızın IndexedDB deposunda, yalnızca cihazınızda
         durur; bize ulaşmaz. Başka bir cihaza taşımak istiyorsanız sayfadaki
         dışa aktarma özelliğini kullanabilirsiniz.
+      </p>
+    </section>
+
+    <section>
+      <h2>KVKK aydınlatma metni</h2>
+      <p>
+        6698 sayılı Kişisel Verilerin Korunması Kanunu'nun (KVKK) 10. maddesi
+        uyarınca aşağıdaki bilgiyi veriyoruz.
+      </p>
+      <p>
+        <strong>Veri sorumlusu.</strong> {CONTACT.orgFull}. Kimlik ve iletişim
+        bilgileri yukarıdaki "Veri sorumlusu" bölümündedir.
+      </p>
+      <p>
+        <strong>İşlenen veriler ve amaç.</strong> İletişim formunu kullanırsanız
+        adınız, e-posta adresiniz, mesajınız ve (yazdıysanız) ayet numarası;
+        başvurunuzu yanıtlamak ve düzeltme önerinizi işlemek için işlenir.
+        Web sunucusu erişim günlüklerinde IP adresiniz, istek zamanı, istenen
+        adres ve tarayıcı bilginiz; bilgi güvenliğini sağlamak ve hataları
+        ayıklamak için işlenir.
+      </p>
+      <p>
+        <strong>Hukuki sebep.</strong> Bu veriler, temel hak ve özgürlüklerinize
+        zarar vermemek kaydıyla veri sorumlusunun meşru menfaati için veri
+        işlemenin zorunlu olması sebebine (KVKK md. 5/2-f) dayanılarak işlenir.
+      </p>
+      <p>
+        <strong>Toplama yöntemi.</strong> Veriler iletişim formu ve web sunucusu
+        üzerinden, otomatik ve kısmen otomatik yollarla, elektronik ortamda
+        toplanır.
+      </p>
+      <p>
+        <strong>Aktarım.</strong> Verileriniz üçüncü kişilere satılmaz ve
+        paylaşılmaz. Yalnızca hizmetin işletilmesi için barındırma ve e-posta
+        altyapısı sağlayıcılarına, bu amaçla sınırlı olarak aktarılır. Kanunen
+        yetkili kurum ve kuruluşlara ise talep hâlinde aktarılabilir.
+      </p>
+      <p>
+        <strong>Saklama süresi.</strong> İletişim formu mesajları 90 gün,
+        sunucu erişim günlükleri 30 gün saklanır; sonra silinir.
+      </p>
+      <p><strong>Haklarınız (KVKK md. 11).</strong> Veri sorumlusuna başvurarak şunları isteyebilirsiniz:</p>
+      <ul>
+        <li>Kişisel verinizin işlenip işlenmediğini öğrenmek,</li>
+        <li>İşlenmişse buna ilişkin bilgi talep etmek,</li>
+        <li>İşlenme amacını ve amacına uygun kullanılıp kullanılmadığını öğrenmek,</li>
+        <li>Yurt içinde ya da yurt dışında aktarıldığı üçüncü kişileri bilmek,</li>
+        <li>Eksik ya da yanlış işlenmişse düzeltilmesini istemek,</li>
+        <li>KVKK md. 7 çerçevesinde silinmesini ya da yok edilmesini istemek,</li>
+        <li>Düzeltme ve silme işlemlerinin aktarıldığı üçüncü kişilere bildirilmesini istemek,</li>
+        <li>İşlenen verinin münhasıran otomatik sistemlerle analiz edilmesi sonucu aleyhinize bir sonuç çıkmasına itiraz etmek,</li>
+        <li>Kanuna aykırı işlenmesi nedeniyle zarara uğrarsanız zararın giderilmesini talep etmek.</li>
+      </ul>
+      <p>
+        <strong>Başvuru.</strong> Başvurunuzu kayıtlı e-posta adresinizden
+        <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a> adresine ya da
+        yazılı olarak {CONTACT.address} adresine iletebilirsiniz. Başvurunuz en
+        geç 30 gün içinde ücretsiz sonuçlandırılır; işlem ayrıca bir maliyet
+        gerektirirse Kişisel Verileri Koruma Kurulu'nca belirlenen tarife
+        uygulanabilir. Yanıttan memnun kalmazsanız KVKK md. 14 uyarınca Kişisel
+        Verileri Koruma Kurulu'na şikâyette bulunabilirsiniz.
       </p>
     </section>
 
