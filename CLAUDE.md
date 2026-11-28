@@ -171,7 +171,7 @@ bitince güncellenir; kısa kalır. Modüllerin kuruluş gerekçeleri `docs/DURU
   build'i durdurur. `<SourceBadge>` bileşeni silinmedi; ileride kıssa/kavram gibi çok kaynaklı içerikte
   gerekirse kullanılır. CC BY-NC-SA 4.0 (`data/LICENSE`)
 - **İç sayfalar tanıtım sayfasının dilini konuşur** (2026-09-05): `.pg-*`, `.chip`, `.fact-row`,
-  `.surah-grid`, `.verse-list`, `.meal-grid` sınıfları `global.css` "Sayfa düzenleri" bölümünde.
+  `.surah-grid`, `.verse-list`, `.meal-grid` sınıfları `apps/web/src/styles/layout.css` içinde.
   Yeni sayfa düz Tailwind yardımcılarıyla değil bu sınıflarla kurulur; düzen SIKI tutulur
 - **İçerik katmanı `data/**` altında elle yazılır, veritabanı türetilmiş kopyadır.** Kıssa, konum,
   kavram, ilke ve zaman çizelgesi dosyaları tek gerçek kaynaktır; `pnpm content:import` onları

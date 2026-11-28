@@ -6,7 +6,7 @@ tüm bileşenler bu token'lardan beslenir.
 **Referans görsel:** `docs/landing.html` (2026-09-04) ve proje logosu — mürekkep laciverdi zemin, pirinç vurgu,
 altın çerçeveli hilal-rahle amblemi.
 
-**Uygulanmış hâli:** `apps/web/src/styles/global.css`. Buradaki her değer orada token olarak durur; hex ve px
+**Uygulanmış hâli:** `apps/web/src/styles/` (`global.css` yalnız `@import` sırası; token'lar `tokens.css`'te). Buradaki her değer orada token olarak durur; hex ve px
 kod içine gömülmez. Bu dosyayla kod çelişirse **kod hatalıdır**.
 
 ---
