@@ -1,0 +1,124 @@
+/* =============================================================================
+   Tailwind köprüsü
+
+   Renkler `inline`: değer kopyalanmaz, var() referansı kalır — tema değişince
+   yardımcı sınıflar da değişir. Ölçekler statik olduğu için normal @theme.
+   ========================================================================== */
+
+@theme inline {
+  --color-bg-primary: var(--bg-primary);
+  --color-bg-elevated: var(--bg-elevated);
+  --color-bg-overlay: var(--bg-overlay);
+
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-muted: var(--text-muted);
+
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-muted: var(--accent-muted);
+  --color-accent-text: var(--accent-text);
+  --color-teal: var(--teal);
+
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+}
+
+@theme {
+  /* --- §2 Yazı tipleri --- */
+  /* "Kesif Latin Ek" her yığında ÖNDE: unicode-range ile yalnızca çeviriyazı
+     harflerini yakalar, gerisi bir sonrakine düşer. Önde olmazsa Karla'nın
+     .notdef'i kazanır. */
+  --font-heading: "Kesif Latin Ek", "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  /* "Amiri Quran" gövde yığınında: meal ve dipnotların içinde geçen Arap
+     harfli alıntılar Karla'da yok, tarayıcı karakter bazında düşer. */
+  --font-body: "Kesif Latin Ek", "Karla", "Amiri Quran", -apple-system, system-ui, sans-serif;
+  --font-arabic: "Amiri Quran", "Scheherazade New", serif;
+  /* Meal ve dipnot: uzun okuma serifi. Arayüz, kelime ve rozetler Karla
+     kalır — DESIGN.md §2'nin gövde/başlık ayrımı bozulmuyor, araya bir
+     "okuma metni" rolü giriyor (plan §23 kararlarıyla aynı oturumda).
+     Cormorant Garamond bu rolde KULLANILMAZ: görüntü serifi, gövde
+     boyutunda fazla ince. */
+  --font-reading: "Kesif Latin Ek", "Source Serif 4", "Karla", "Iowan Old Style", Georgia, serif;
+  /* JetBrains Mono kendi sunucumuzda YOK: yalnızca birkaç kod parçasında
+     kullanılıyor, CDN yasak, 30+ KB'lık bir font bunun için indirilmiyor. */
+  --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", monospace;
+  --font-sans: var(--font-body);
+  --font-serif: var(--font-heading);
+
+  /* --- §2 Tip ölçeği (modular scale, oran 1.250) --- */
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1.5;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.5;
+  --text-base: 1rem;
+  --text-base--line-height: 1.5;
+  --text-md: 1.125rem;
+  --text-md--line-height: 1.75;
+  --text-lg: 1.25rem;
+  --text-lg--line-height: 1.5;
+  --text-xl: 1.5rem;
+  --text-xl--line-height: 1.2;
+  --text-2xl: 1.875rem;
+  --text-2xl--line-height: 1.2;
+  --text-3xl: 2.25rem;
+  --text-3xl--line-height: 1.2;
+  --text-4xl: 3rem;
+  --text-4xl--line-height: 1.2;
+  --text-5xl: 3.75rem;
+  --text-5xl--line-height: 1.2;
+  /* Landing hero — ekranla ölçeklenir, mobilde 2,9rem'e iner.
+     Ölçekte sabit bir kademe değil, tek bir yer için tanımlı. */
+  --text-hero: clamp(2.9rem, 7.5vw, 5.6rem);
+  --text-hero--line-height: 1.02;
+
+  /* Arapça kendi ölçeğini kullanır — aynı punto Arapça'da çok daha küçük
+     okunur. Satır aralığı 2'den aşağı inmez: hareke ve şedde üst üste biner. */
+  --text-ar-md: 1.5rem;
+  --text-ar-md--line-height: 2;
+  --text-ar-lg: 2rem;
+  --text-ar-lg--line-height: 2;
+  --text-ar-xl: 2.5rem;
+  --text-ar-xl--line-height: 2;
+
+  /* --- §3 Boşluk: 4px tabanı, p-4 = --space-4 --- */
+  --spacing: 0.25rem;
+
+  --container-narrow: 36rem;
+  --container-normal: 48rem;
+  --container-wide: 72rem;
+  /* DESIGN.md'de --content-full; burada "map" çünkü --container-full
+     Tailwind'de zaten var olan `max-w-full` (100%) ile çakışırdı. */
+  --container-map: 90rem;
+  /* Arapça okuma genişliği: aynı satır uzunluğu Arapça'da daha uzun görünür,
+     ~46 karakter rahat okunur. DESIGN.md §3'te karşılığı yok, ölçüyle eklendi. */
+  --container-arabic: 46ch;
+
+  /* --- §4 --- */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.2);
+  --shadow-md: 0 4px 12px rgb(0 0 0 / 0.25);
+  --shadow-lg: 0 12px 32px rgb(0 0 0 / 0.3);
+
+  /* --- §5 --- */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+/* Süreler: Tailwind'in ad alanında karşılığı yok, düz değişken. */
+:root {
+  --duration-fast: 150ms;
+  --duration-normal: 250ms;
+  --duration-slow: 400ms;
+}
+
+/* Karanlık mod varyantı: sistem tercihi + kullanıcının açık seçimi */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));

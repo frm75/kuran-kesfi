@@ -1,0 +1,96 @@
+/* =============================================================================
+   Yazı tipleri — kendi sunucumuzdan
+
+   Google Fonts CDN kullanılmaz. Font isteği de IP adresi ve Referer taşır;
+   üçüncü bir tarafa ziyaretçinin hangi sayfayı açtığını söyler (plan §1.3,
+   §1.7; CLAUDE.md).
+
+   Dosyalar `pnpm fonts` ile üretilir, `pnpm fonts:verify` HarfBuzz ile
+   doğrular. Kapsama listesi uydurulmaz, üretilen veriden türetilir.
+   Ayrıntı: apps/web/public/fonts/manifest.json. Hepsi SIL OFL 1.1.
+   ========================================================================== */
+
+/* Arap harfleri: bu aralıklar sayfada geçmiyorsa tarayıcı dosyayı indirmez. */
+@font-face {
+  font-family: "Amiri Quran";
+  src: url("/fonts/amiri-quran-arabic.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF;
+}
+
+/* İkinci Arapça seçeneği; öntanımlı değil, yalnızca seçilirse indirilir. */
+@font-face {
+  font-family: "Scheherazade New";
+  src: url("/fonts/scheherazade-new-arabic.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF;
+}
+
+/* Meal ve dipnot metni: uzun okuma serifi (kullanıcı kararı 2026-09-04).
+   Tek ağırlık (400) ve opsz sabit — ölçüldü, değişken eksen iki katı.
+   Yalnızca okuma sayfalarında yüklenir; landing bu fontu indirmez. */
+@font-face {
+  font-family: "Source Serif 4";
+  src: url("/fonts/source-serif-latin.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Gövde ve arayüz: değişken font, 300–600 tek dosyada (30,3 KB ölçüldü). */
+@font-face {
+  font-family: "Karla";
+  src: url("/fonts/karla-latin.woff2") format("woff2");
+  font-weight: 300 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+/*
+ * Çeviriyazı yama fontu — 2,3 KB.
+ *
+ * Karla, Türkçe Kur'an çeviriyazısının harflerini TAŞIMIYOR: ḳ (7364 geçiş),
+ * ẕ (5266), ḥ, ḫ, ṣ, ḍ, ŝ, ṭ. Eski gövde fontu Inter hepsini taşıyordu;
+ * güvenlik ağı oydu. Karla'ya geçince ayet okunuşu kelime ortasında sistem
+ * fontuna düşerdi.
+ *
+ * Tam kapsamalı sans fontları tarandı (Source Sans 3, Noto Sans, Lato tamam)
+ * ama hiçbiri tasarımın fontu değil. Tasarım fontunu değiştirmek yerine eksik
+ * harfler Inter'den alt kümelendi. unicode-range sayesinde sayfada bu
+ * harflerden biri geçmiyorsa dosya İNDİRİLMEZ.
+ *
+ * Görsel dikiş: bu 8 harf Karla değil Inter çizgisiyle gelir. İkisi de
+ * grotesk; ölçekleri yakın. Doğru harfi yanlış fontla göstermek, yanlış harfi
+ * doğru fontla göstermekten iyidir.
+ */
+@font-face {
+  font-family: "Kesif Latin Ek";
+  src: url("/fonts/kesif-latin-ek.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0124-0125, U+0128-0129, U+015C-015D, U+0168-0169, U+018F, U+0259,
+    U+1E0C-1E0D, U+1E24-1E25, U+1E2A-1E2B, U+1E32-1E33, U+1E62-1E63, U+1E6C-1E6D,
+    U+1E94-1E95;
+}
+
+/* Başlık: ağırlık ekseni 300–500 AÇIK bırakıldı.
+   Playfair'de eksen sabitlenmişti; Cormorant'ta tasarımın karakteri ağırlık
+   farkına dayanıyor — hero ve bölüm başlıkları 300 (ince, ferah), kart
+   başlıkları 400, modül başlıkları 500. Ölçüldü:
+     wght 300-500 değişken  50,8 KB   ← seçildi
+     wght 300-400 değişken  47,6 KB
+     wght 400 sabit         32,8 KB
+   Sabitlemek 18 KB kazandırıyordu ama başlık hiyerarşisini düzleştiriyor.
+   Bütçe etkisi plan §20.4'te. */
+@font-face {
+  font-family: "Cormorant Garamond";
+  src: url("/fonts/cormorant-garamond-latin.woff2") format("woff2");
+  font-weight: 300 500;
+  font-style: normal;
+  font-display: swap;
+}
