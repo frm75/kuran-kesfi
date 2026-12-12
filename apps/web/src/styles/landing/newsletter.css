@@ -1,0 +1,50 @@
+/* --- Bülten ------------------------------------------------------------ */
+
+.lp-bulten {
+  padding-block: var(--space-16);
+  border-block: 1px solid var(--border);
+  background-color: var(--bg-elevated);
+}
+.lp-bulten-in {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-6);
+  align-items: center;
+}
+@media (min-width: 64rem) {
+  .lp-bulten-in {
+    grid-template-columns: 1fr auto;
+    gap: var(--space-12);
+  }
+}
+.lp-bulten .lp-h2 {
+  margin-top: 0;
+  font-size: var(--text-2xl);
+}
+.lp-bulten .lp-lead {
+  margin-bottom: 0;
+}
+.lp-bulten .state {
+  margin: 0;
+}
+.lp-bulten-baglantilar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+  margin: var(--space-6) 0 0;
+  font-size: var(--text-sm);
+}
+/* Tek eylem düğmesi: dolgulu. Yanındaki bağlantı düz metin kalır ki
+   hangisinin asıl eylem olduğu belli olsun. */
+.lp-bulten-cta {
+  padding: var(--space-3) var(--space-6);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-sm);
+  background-color: var(--accent);
+  color: var(--bg-primary);
+  text-decoration: none;
+}
+.lp-bulten-cta:hover {
+  background-color: var(--accent-hover);
+}

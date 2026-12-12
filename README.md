@@ -81,13 +81,16 @@ chmod 600 .env
 | `pnpm build` | Tam zincir: `build:data` → `lint:refs` → `build:web` |
 | `pnpm build:web` | Yalnızca Astro derlemesi (veritabanı gerekmez) |
 | `pnpm typecheck` | Tüm paketlerde tip denetimi |
-| `pnpm test` | Şema testleri |
+| `pnpm test` | Bütün birim testleri (`node:test`, 14 dosya, 385 denetim) |
 | `pnpm fonts` | Yazı tiplerini indir ve alt kümele |
 | `pnpm fonts:check` | Üretilen font çıktısı diskteki ile aynı mı |
 | `pnpm fonts:verify` | HarfBuzz ile dizgi doğrulaması (eksik glif var mı) |
 | `pnpm brand` | Marka görsellerini tek kaynak logodan üret |
 | `pnpm brand:check` | Üretilen marka çıktısı diskteki ile aynı mı |
-| `pnpm run deploy` | Atomik yayın + duman testi |
+| `pnpm content:import` | `data/**` → PostgreSQL (kıssa, kavram, ilke, konum, zaman); `data/` parmak izini yazar |
+| `pnpm verify` | Paketleri derle + tip denetimi + testler |
+| `pnpm check:links` | Build çıktısındaki site içi bağlantıları denetle |
+| `pnpm run deploy` | `verify` → bağlantı denetimi → atomik yayın → duman testi |
 | `pnpm deploy:rollback` | Bir önceki yayına dön |
 | `pnpm deploy:smoke` | Yalnızca duman testi (yayın yapmadan) |
 | `pnpm db:up` / `pnpm db:down` | Build veritabanı container'ını başlat / durdur |

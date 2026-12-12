@@ -1,0 +1,63 @@
+/* --- Harita ------------------------------------------------------------ */
+
+/* Metin solda, harita sağda; dar ekranda harita metnin ALTINA iner. Haritayı
+   üste almak dar ekranda başlıksız bir görselle karşılamak olurdu — ne
+   olduğu okunmadan görünürdü. */
+.lp-harita-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-10);
+  align-items: center;
+}
+/* Metin sütunu daha geniş: harita PORTRE (kadraj Habeşistan–Anadolu, yani
+   boylamdan çok enlem kaplıyor). Geniş sütuna koymak iki yanında boş deniz
+   bırakırdı. */
+@media (min-width: 64rem) {
+  .lp-harita-grid {
+    grid-template-columns: 1.25fr 1fr;
+  }
+}
+.lp-harita-metin .fact-row {
+  margin-top: var(--space-8);
+}
+
+/* Tıklanan şey haritanın kendisi. Odak halkası tarayıcıdan gelir; `outline`
+   sıfırlanmıyor (DESIGN.md: klavye kullanıcısı nerede olduğunu görmeli). */
+.lp-harita-vis {
+  display: block;
+  border-radius: var(--radius-md);
+  text-decoration: none;
+}
+.lp-harita-vis:hover .map-svg,
+.lp-harita-vis:focus-visible .map-svg {
+  border-color: var(--accent);
+}
+
+/* Önizleme: /harita ile AYNI kadraj, aynı pin biçimleri (components/
+   HaritaStatik.astro). Fark yalnızca ölçekte — etiketler burada basılmıyor,
+   26 yer adı bu boyutta üst üste biner ve okunmaz. */
+/* YÜKSEKLİKTEN boyutlandırılıyor, genişlikten değil.
+
+   `width:100%` + `max-height` denendi ve yanlıştı: viewBox'lı bir SVG'de
+   genişlik kabın tamamına yayılır, yükseklik kırpılır ve çizim `meet`
+   kuralıyla ortaya oturur — haritanın iki yanında boş deniz şeridi kalır.
+   Yükseklik sabit, genişlik oranından geldiğinde tam oturuyor. */
+.map-svg.is-onizleme {
+  width: auto;
+  height: 28rem;
+  max-width: 100%;
+  margin-inline: auto;
+  transition: border-color var(--duration-fast) var(--ease-out);
+}
+@media (min-width: 64rem) {
+  .map-svg.is-onizleme {
+    height: 34rem;
+  }
+}
+/* Pin çizgileri küçük ölçekte kaybolmasın: aynı biçim, kalın kontur. */
+.map-svg.is-onizleme .pin circle {
+  stroke-width: 3;
+}
+.map-svg.is-onizleme .pin.is-tartismali circle {
+  stroke-width: 2;
+}

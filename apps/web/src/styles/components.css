@@ -1,0 +1,738 @@
+/* =============================================================================
+   Bileşenler
+
+   Bu stiller neden burada, bileşenin `<style>` bloğunda değil: Astro'nun
+   kapsamlı stilleri her öğeye `data-astro-cid-*` özniteliği ekler. 6236 ayet
+   sayfası × sayfa başına ~200 öğe = ölçülebilir bayt. Sınıf adları benzersiz
+   olduğu için kapsam kaybı yok.
+   ========================================================================== */
+
+/* --- <SourceBadge> — DESIGN.md §6 ---------------------------------------- */
+
+.source-badge {
+  display: inline-block;
+  max-width: 100%;
+  border: 1px solid var(--accent-text);
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-elevated);
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  line-height: var(--text-xs--line-height);
+}
+
+/* Üç içerik sınıfı: altın düz / firuze kesikli / nötr noktalı.
+   Renk tek başına anlam taşımaz (DESIGN.md §1) — kenarlık biçimi ve
+   metin de ayrışır, gri baskıda da okunur.
+   Firuze 2026-09-04 tasarımıyla girdi: alternatif görüş artık altının bir
+   varyantı değil, ayrı bir hue. Üç sınıf gri baskıda da hâlâ düz/kesikli/
+   noktalı olarak ayrışıyor. */
+.source-badge.is-kaynakli {
+  border-style: solid;
+}
+.source-badge.is-alternatif {
+  border-style: dashed;
+  border-color: var(--teal);
+}
+.source-badge.is-platform {
+  border-style: dotted;
+  border-color: var(--text-muted);
+}
+
+.source-badge .badge-icon {
+  margin-inline-end: 0.35em;
+  color: var(--accent-text);
+  vertical-align: -0.1em;
+}
+.source-badge.is-alternatif .badge-icon {
+  color: var(--teal);
+}
+.source-badge.is-platform .badge-icon {
+  color: var(--text-muted);
+}
+
+.source-badge .badge-line {
+  display: block;
+  padding: var(--space-1) var(--space-2);
+}
+
+.source-badge .toggle {
+  margin-inline-start: var(--space-1);
+  color: var(--accent-text);
+  text-decoration: underline;
+}
+
+.source-badge .source-list {
+  margin: 0;
+  padding: var(--space-1) var(--space-2);
+  list-style: none;
+  border-top: 1px solid var(--border);
+}
+.source-badge .source-list > li {
+  padding-block: var(--space-1);
+}
+.source-badge .name {
+  color: var(--text-primary);
+}
+.source-badge .meta {
+  display: block;
+}
+.source-badge .source-list .license,
+.source-badge.is-compact .license {
+  color: var(--text-muted);
+}
+.source-badge .source-list .license {
+  display: block;
+}
+
+/* Varsayılan açılır ok gizlenir; metin etiketi zaten durumu söylüyor. */
+.source-badge summary {
+  list-style: none;
+  cursor: pointer;
+}
+.source-badge summary::-webkit-details-marker {
+  display: none;
+}
+
+/* "Kaynakları göster" / "Gizle" — JavaScript yok, durum CSS ile.
+   display:none erişilebilirlik ağacından da çıkarır; ekran okuyucu
+   yalnızca görünen etiketi okur. */
+.source-badge details:not([open]) [data-hide],
+.source-badge details[open] [data-show] {
+  display: none;
+}
+
+/* --- <ConfidenceBadge> — DESIGN.md §1, §6 -------------------------------- */
+
+.confidence-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0.15rem var(--space-2);
+  border: 1px solid currentColor;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-xs);
+  line-height: var(--text-xs--line-height);
+}
+.confidence-badge[data-confidence="kesin"] {
+  color: var(--confidence-kesin);
+  border-style: solid;
+}
+.confidence-badge[data-confidence="muhtemel"] {
+  color: var(--confidence-muhtemel);
+  border-style: dashed;
+}
+.confidence-badge[data-confidence="rivayet"] {
+  color: var(--confidence-rivayet);
+  border-style: dotted;
+}
+
+/* --- Çeviriyazı (okunuş) ------------------------------------------------- */
+
+.transcription {
+  margin: var(--space-2) 0 0;
+  color: var(--text-secondary);
+  font-style: italic;
+  line-height: var(--lh-normal);
+}
+
+/* --- <Translation> ------------------------------------------------------- */
+
+.translation > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-1);
+}
+.translation > header :is(h2, h3) {
+  margin: 0;
+  color: var(--accent-text);
+  font-size: var(--text-sm);
+  letter-spacing: 0.02em;
+}
+.translation .translation-text {
+  margin: 0;
+  font-family: var(--font-reading);
+  font-size: var(--text-md);
+  line-height: var(--lh-relaxed);
+}
+
+.translation .footnotes {
+  font-family: var(--font-reading);
+  margin-top: var(--space-2);
+  padding-inline-start: var(--space-3);
+  border-inline-start: 2px solid var(--border);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  line-height: var(--lh-normal);
+}
+.translation .footnotes ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.translation .footnotes li + li {
+  margin-top: var(--space-2);
+}
+
+/* Dipnot numarası okumayı bölmesin: küçük, sönük, ama tıklanabilir. */
+.translation .footnote-marker {
+  font-size: 0.7em;
+  line-height: 0;
+  margin-inline-start: 0.1em;
+}
+.translation .footnote-marker a,
+.translation .footnote-back {
+  text-decoration: none;
+}
+.translation .footnote-marker a {
+  padding: 0 0.15em;
+}
+
+/*
+ * Dipnottaki ayet atfı (2026-09-06).
+ *
+ * "Bakara 2:83" gibi bir atıf aynı mealin o ayetine gider. Dipnot zaten sönük
+ * ve küçük; bağlantı burada altı çizili DEĞİL, noktalı — sürekli atıf içeren
+ * dipnotlarda (Süleymaniye Vakfı'nda tek dipnotta onlarca var) düz altçizgi
+ * satırı okunmaz hâle getiriyordu.
+ */
+.translation .verse-ref {
+  color: inherit;
+  text-decoration: underline dotted;
+  text-underline-offset: 0.2em;
+  text-decoration-color: var(--border-strong);
+}
+.translation .verse-ref:hover,
+.translation .verse-ref:focus-visible {
+  color: var(--accent-text);
+  text-decoration: underline solid;
+}
+
+/* Dipnot gövdesi satır içi akar; <details> taşıyabilmesi için div (bkz.
+   Translation.astro). */
+.translation .footnote-text {
+  display: inline;
+}
+
+/*
+ * Kitab-ı Mukaddes atfı (2026-09-06).
+ *
+ * Kur'an atfından AYRI görünmeli: Kur'an atfı bağlantıdır, tıklayınca ayete
+ * gider; bu ise açılır bir alıntı kutusudur ve siteden çıkarmaz. Karışırlarsa
+ * okuyucu neyin nereye gittiğini bilemez.
+ *
+ * JavaScript yok — <details>. Kutu mutlak konumlanır, yoksa açılınca dipnot
+ * satırını ikiye bölerdi.
+ */
+.translation .scripture-ref {
+  position: relative;
+  display: inline;
+}
+.translation .scripture-ref > summary {
+  display: inline;
+  cursor: pointer;
+  list-style: none;
+}
+.translation .scripture-ref > summary::-webkit-details-marker {
+  display: none;
+}
+.translation .scripture-ref > summary::marker {
+  content: "";
+}
+.translation .scripture-label {
+  border-bottom: 1px dashed var(--border-strong);
+  color: var(--text-secondary);
+}
+.translation .scripture-ref[open] .scripture-label,
+.translation .scripture-ref > summary:hover .scripture-label,
+.translation .scripture-ref > summary:focus-visible .scripture-label {
+  border-bottom-style: solid;
+  color: var(--text-primary);
+}
+/* Açık olduğunu belli eden küçük işaret — rozet değil, sessiz bir imleç. */
+.translation .scripture-label::after {
+  content: "❞";
+  margin-inline-start: 0.25em;
+  font-size: 0.8em;
+  opacity: 0.55;
+}
+
+.translation .scripture-quote {
+  position: absolute;
+  z-index: 25;
+  top: 1.6em;
+  left: 0;
+  width: max-content;
+  max-width: min(32rem, calc(100vw - 2 * var(--space-4)));
+  padding: var(--space-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background-color: var(--bg-overlay);
+  box-shadow: var(--shadow-lg);
+  white-space: normal;
+}
+.translation .scripture-cite {
+  margin: 0 0 var(--space-2);
+  color: var(--accent-text);
+  font-size: var(--text-xs);
+  font-weight: var(--fw-medium);
+}
+.translation .scripture-note {
+  color: var(--text-muted);
+  font-weight: var(--fw-normal);
+}
+.translation .scripture-quote blockquote {
+  margin: 0;
+  padding-inline-start: var(--space-3);
+  border-inline-start: 2px solid var(--accent-muted);
+  color: var(--text-primary);
+  font-family: var(--font-reading);
+  font-size: var(--text-sm);
+  line-height: var(--lh-normal);
+}
+/* Telif künyesi gizlenemez: alıntının şartı (data/scripture/LICENSE.md). */
+.translation .scripture-source {
+  margin: var(--space-2) 0 0;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  line-height: 1.5;
+}
+
+/* Bağlantıyla gelinen dipnot vurgulanır — nereye düşüldüğü belli olsun. */
+.translation li:target {
+  background-color: var(--accent-muted);
+  border-radius: var(--radius-sm);
+}
+
+/* --- <VerseArabic> ------------------------------------------------------- */
+
+.verse-arabic.is-large {
+  font-size: var(--text-ar-lg);
+  line-height: var(--lh-arabic);
+}
+
+/* Numara ayetin parçası değil: küçük, altın, daire içinde. */
+.verse-arabic .verse-number {
+  display: inline-block;
+  min-width: 1.9em;
+  margin-inline-start: 0.4em;
+  padding: 0.1em 0.35em;
+  border: 1px solid var(--accent-text);
+  border-radius: 9999px;
+  font-family: var(--font-body);
+  font-size: var(--text-xs);
+  line-height: 1.4;
+  text-align: center;
+  vertical-align: middle;
+  color: var(--accent-text);
+}
+
+.verse-arabic .sajda {
+  display: inline-block;
+  margin-inline-start: 0.4em;
+  padding: 0.1em 0.5em;
+  border: 1px dashed var(--text-muted);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-body);
+  font-size: var(--text-xs);
+  line-height: 1.4;
+  vertical-align: middle;
+  color: var(--text-muted);
+}
+
+/* --- Bölüm ayracı — DESIGN.md §8 ----------------------------------------- */
+
+/* İnce altın çizgi, ortada küçük geometrik detay. Figür yok, insan tasviri
+   yok (plan §20.3). Yalnızca CSS; görsel dosyası indirilmez. */
+.rule-ornament {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--accent);
+}
+.rule-ornament::before,
+.rule-ornament::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(to right, transparent, currentColor, transparent);
+}
+.rule-ornament span {
+  display: block;
+  width: 8px;
+  height: 8px;
+  border: 1px solid currentColor;
+  transform: rotate(45deg);
+}
+
+/* --- <WordByWord> -------------------------------------------------------- */
+
+.word-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.word-list .word {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+  min-width: 4.5rem;
+  padding: var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background-color: var(--bg-elevated);
+  text-align: center;
+}
+.word-list .word-arabic {
+  font-family: var(--font-arabic);
+  font-size: var(--text-ar-md);
+  line-height: var(--lh-arabic);
+}
+.word-list .word-transcription {
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  font-style: italic;
+}
+.word-list .word-meaning {
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  line-height: var(--lh-normal);
+}
+.word-list .word-root {
+  margin-top: 0.15rem;
+  padding: 0 0.4em;
+  border: 1px solid var(--accent-text);
+  border-radius: var(--radius-sm);
+  color: var(--accent-text);
+  font-size: var(--text-xs);
+  text-decoration: none;
+}
+.word-list .word-root.is-empty {
+  border-color: transparent;
+  color: var(--text-muted);
+}
+
+/* --- Kök sayfası --------------------------------------------------------- */
+
+.root-hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-4);
+}
+.root-hero .root-arabic {
+  font-family: var(--font-arabic);
+  font-size: var(--text-ar-xl);
+  line-height: var(--lh-arabic);
+  color: var(--accent-text);
+}
+.root-hero .root-latin {
+  font-family: var(--font-mono);
+  font-size: var(--text-lg);
+  color: var(--text-muted);
+}
+
+/* Kök anlamı kaynakta satır sonları taşıyor; korunuyor. */
+.root-meaning {
+  white-space: pre-line;
+  color: var(--text-secondary);
+  line-height: var(--lh-relaxed);
+}
+
+.root-occurrences {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* 1722 satırlık liste (قول): satır 68px'ten ~48px'e — kaydırma üçte bir kısa. */
+.root-occurrences > li {
+  padding-block: var(--space-1);
+  border-bottom: 1px solid var(--border);
+}
+.root-occurrences .occ-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2) var(--space-3);
+}
+.root-occurrences .occ-ref {
+  min-width: 6.5rem;
+  color: var(--accent-text);
+  font-size: var(--text-sm);
+  text-decoration: none;
+}
+.root-occurrences .occ-arabic {
+  font-family: var(--font-arabic);
+  font-size: var(--text-ar-md);
+  /* Tek kelime, hareke üst üste binmiyor; 2 yerine 1,6 yeter. */
+  line-height: 1.6;
+}
+.root-occurrences .occ-meaning {
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+.root-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.root-grid a {
+  display: block;
+  height: 100%;
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background-color: var(--bg-elevated);
+  text-decoration: none;
+}
+.root-grid .r-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.root-grid .r-arabic {
+  font-family: var(--font-arabic);
+  font-size: var(--text-ar-md);
+  line-height: 1.4;
+  color: var(--accent-text);
+}
+.root-grid .r-count {
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+}
+.root-grid .r-latin {
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+.root-grid .r-meaning {
+  display: block;
+  margin-top: var(--space-1);
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  line-height: var(--lh-normal);
+}
+
+/* Harf çubuğu ve alfabetik liste — 1641 kök tek listede taranamıyor. */
+.letter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.letter-bar a {
+  min-width: 2rem;
+  padding: 0.15rem var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--accent-text);
+  font-family: var(--font-arabic);
+  font-size: var(--text-lg);
+  line-height: 1.4;
+  text-align: center;
+  text-decoration: none;
+}
+.letter-bar a:hover {
+  border-color: var(--accent-text);
+}
+
+.root-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  gap: var(--space-1) var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.root-list a {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  padding: 0.15rem 0;
+  text-decoration: none;
+}
+.root-list .rl-arabic {
+  min-width: 3.5rem;
+  color: var(--accent-text);
+  font-family: var(--font-arabic);
+  font-size: var(--text-md);
+}
+.root-list .rl-latin {
+  flex: 1;
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+.root-list .rl-count {
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+}
+
+/* --- Site şeridi --------------------------------------------------------- */
+
+/*
+ * 2026-09-05: tanıtım sayfasının şeridiyle (.lp-nav) aynı dil — yapışkan,
+ * yarı saydam, bulanık zemin. İki sayfa arasında geçişte şerit yer
+ * değiştirmiyor, aynı çubuk gibi duruyor. Logo 30px'ten 34px'e; ad
+ * Cormorant'ta hafif ağırlıkta.
+ */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  padding-block: var(--space-2);
+  border-bottom: 1px solid var(--border);
+  background-color: color-mix(in srgb, var(--bg-primary) 92%, transparent);
+  backdrop-filter: blur(14px);
+}
+/* Tanıtım şeridiyle aynı genişlik (--content-wide); Tailwind'in max-w-wide'ı
+   72rem, 28px dar kalıyordu ve iki sayfa arasında logo zıplıyordu. */
+.site-header .site-header-in {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-6);
+  max-width: var(--content-wide);
+  margin-inline: auto;
+  padding-inline: var(--space-4);
+}
+.site-header .site-name {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text-primary);
+  font-family: var(--font-heading);
+  font-size: var(--text-lg);
+  font-weight: var(--fw-medium);
+  letter-spacing: 0.01em;
+  text-decoration: none;
+}
+.site-header .site-name:hover {
+  color: var(--accent-text);
+}
+/* Logo dekoratiftir: yanında site adı zaten yazıyor, alt="" ve aria-hidden.
+   Boyut sabit — yüklenmeden önce de yer kaplar, CLS olmaz (plan §20.4). */
+.site-header .site-mark {
+  flex: none;
+  width: 34px;
+  height: 34px;
+}
+/* --- Ana gezinme -------------------------------------------------------- */
+/*
+ * Dört üst başlık, altlarında açılır liste. BETİK YOK: açılma :hover ve
+ * :focus-within ile olur, ikisi de tarayıcının kendi işi.
+ *
+ * Dokunmatikte "hover kilitlenmesi" tuzağı (menü açılıyor, kapanmıyor,
+ * arkadaki bağlantı tıklanamıyor) hiç doğmuyor çünkü 48rem altında alt liste
+ * BASILMIYOR. Orada üst başlığa dokunmak hub sayfasına götürür ve gezinme
+ * oradan sürer.
+ */
+.site-header .site-nav {
+  margin-inline-start: auto;
+  font-size: var(--text-sm);
+  letter-spacing: 0.02em;
+}
+.site-header .nav-root {
+  display: flex;
+  gap: var(--space-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.site-header .nav-item {
+  position: relative;
+}
+.site-header .site-nav a {
+  display: block;
+  padding-block: var(--space-1);
+  color: var(--text-secondary);
+  text-decoration: none;
+}
+.site-header .site-nav a:hover {
+  color: var(--accent-text);
+}
+/* Bulunulan sayfa: renk + alt çizgi. Renk tek başına anlam taşımaz.
+   data-active: o daldayız ama hub sayfasında değiliz — yalnızca görsel. */
+.site-header .site-nav a[aria-current="page"],
+.site-header .nav-item[data-active] > a {
+  color: var(--accent-text);
+  text-decoration: underline;
+  text-underline-offset: 0.45em;
+  text-decoration-color: var(--accent);
+}
+.site-header .nav-sub {
+  display: none;
+  position: absolute;
+  inset-inline-start: calc(var(--space-4) * -1);
+  top: 100%;
+  z-index: 110;
+  min-width: 13rem;
+  margin: 0;
+  padding-block: var(--space-2);
+  list-style: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background-color: var(--bg-primary);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.18);
+}
+/* Son ögenin paneli sağa çapalanır: sola çapalı kalsaydı 1400px altındaki
+   her genişlikte viewport'u taşardı (1246px altında etiket kesiliyordu) ve
+   belge yatay kaydırma kazanırdı — kaydırmaya çalışınca :hover düşüp menü
+   kapanır, kullanıcı kesilen metni hiç okuyamazdı. */
+.site-header .nav-item:last-child > .nav-sub {
+  inset-inline-start: auto;
+  inset-inline-end: calc(var(--space-4) * -1);
+}
+.site-header .nav-item:hover > .nav-sub,
+.site-header .nav-item:focus-within > .nav-sub {
+  display: block;
+}
+.site-header .nav-sub a {
+  padding-inline: var(--space-4);
+  white-space: nowrap;
+}
+@media (max-width: 48rem) {
+  .site-header .nav-sub {
+    display: none !important;
+  }
+}
+
+/* --- Atlama bağlantısı --------------------------------------------------- */
+
+/* Klavye kullanıcısı için: sekme ile odaklanınca görünür olur. */
+.skip-link {
+  position: absolute;
+  inset-inline-start: -9999px;
+  top: 0;
+  z-index: 10;
+  padding: var(--space-2) var(--space-4);
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+}
+.skip-link:focus {
+  inset-inline-start: 0;
+}
+
+/* =============================================================================
+   Hareket — §5. Kısa ve amaçlı; kullanıcı azaltma isterse tamamen durur.
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -3,7 +3,14 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import { createHash } from "node:crypto";
 import { config, smtpConfigured } from "./config.js";
 import { sendMessageMail } from "./mailer.js";
-import { recordMailResult, saveMessage, unsentCount } from "./store.js";
+import { isRetryDue } from "./retry.js";
+import {
+  abandonedCount,
+  recordMailResult,
+  saveMessage,
+  unsentCount,
+  unsentMessages,
+} from "./store.js";
 import type { MessageKind, NewMessage } from "./store.js";
 
 /**
@@ -163,7 +170,13 @@ const server = createServer((request, response) => {
   if (request.method === "GET" && url.pathname === "/api/iletisim/durum") {
     response.writeHead(200, { "content-type": "application/json; charset=utf-8" });
     response.end(
-      JSON.stringify({ ok: true, smtp: smtpConfigured(), gonderilemeyen: unsentCount() }),
+      JSON.stringify({
+        ok: true,
+        smtp: smtpConfigured(),
+        gonderilemeyen: unsentCount(),
+        // Deneme hakki bitenler; sifirdan buyukse biri elle bakmali.
+        vazgecilen: abandonedCount(),
+      }),
     );
     return;
   }
@@ -228,6 +241,45 @@ const server = createServer((request, response) => {
     );
   })();
 });
+
+/*
+ * Gonderilemeyen postayi yeniden dener. Kurallar retry.ts'te.
+ *
+ * Tur basina en fazla RETRY_BATCH mesaj ve mesajlar SIRAYLA gonderilir:
+ * SMTP uzun sure kapali kaldiysa biriken her sey ayni anda yollanmasin.
+ */
+const RETRY_TICK_MS = 60_000;
+const RETRY_BATCH = 5;
+let retrying = false;
+
+async function retryUnsent(): Promise<void> {
+  if (retrying || !smtpConfigured()) return;
+  retrying = true;
+  try {
+    const now = Date.now();
+    const due = unsentMessages()
+      .filter((item) => isRetryDue(item, now))
+      .slice(0, RETRY_BATCH);
+    for (const item of due) {
+      const error = await sendMessageMail(item.id, item.message);
+      recordMailResult(item.id, error);
+      const attempt = String(item.attempts + 1);
+      console.log(
+        error === null
+          ? `[iletisim] #${String(item.id)} yeniden deneme ${attempt}: mail gonderildi`
+          : `[iletisim] #${String(item.id)} yeniden deneme ${attempt}: MAIL GONDERILEMEDI: ${error}`,
+      );
+    }
+  } catch (error) {
+    console.error(
+      `[iletisim] YENIDEN DENEME TURU BASARISIZ: ${error instanceof Error ? error.message : "bilinmeyen"}`,
+    );
+  } finally {
+    retrying = false;
+  }
+}
+
+setInterval(() => void retryUnsent(), RETRY_TICK_MS).unref();
 
 server.listen(config.port, "127.0.0.1", () => {
   console.log(

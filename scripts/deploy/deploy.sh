@@ -30,13 +30,31 @@ CURRENT="$SITE_ROOT/current"
 WELL_KNOWN="$SITE_ROOT/.well-known"
 NGINX="/www/server/nginx/sbin/nginx"
 KEEP=2          # tutulacak eski yayin sayisi (yayindaki + 2 = ~1 GB)
-OWNER="www:www" # nginx bu kullaniciyla calisiyor
+# Yayin agaci root'undur; nginx (www) yalnizca OKUR (755/644). Sahip www
+# olsaydi bu sunucudaki baska bir sitenin PHP'si ele gecirildiginde ayet
+# metni degistirilebilir ya da 'current' baska yere cevrilebilirdi.
+OWNER="root:root"
+LOCK="/run/lock/kuran-deploy.lock"
 
 log() { printf '%s  %s\n' "$(date -u +%H:%M:%S)" "$*"; }
 die() { printf '%s  HATA  %s\n' "$(date -u +%H:%M:%S)" "$*" >&2; exit 1; }
 
+# Yalnizca tamamlanmis yayinlar: yarida kalmis '<zaman>.part' dizini
+# siralamada sona duser ve geri alma hedefi secilebilirdi.
 list_releases() {
-  ls -1 "$RELEASES" 2>/dev/null | sort || true
+  ls -1 "$RELEASES" 2>/dev/null | grep -E '^[0-9]{8}T[0-9]{6}Z$' | sort || true
+}
+
+# Ayni anda tek yayin/geri alma: iki kosu 'current' bagi icin yarisirdi.
+take_lock() {
+  exec 9>"$LOCK"
+  flock -n 9 || die "baska bir yayin islemi suruyor ($LOCK)"
+}
+
+# 'current' bagini verilen yayina atomik cevirir.
+point_current() {
+  ln -sfn "$RELEASES/$1" "$CURRENT.tmp"
+  mv -Tf "$CURRENT.tmp" "$CURRENT"
 }
 
 cmd_list() {
@@ -135,6 +153,7 @@ smoke_test() {
   check "/brand/favicon-32.png"    200
   # Hero videosu ve posteri — dusrse tanitim sayfasi bos kutu gosterir.
   check "/media/hero.mp4"          200
+  check "/media/hero.webm"         200
   check "/media/hero-poster.webp"  200
   check "/data/surahs_index.json"  200
   check "/olmayan-bir-adres"       404
@@ -160,6 +179,14 @@ smoke_test() {
   #
   # Simdi: govde en fazla uc kez denenir ve dusen denetim curl'un cikis
   # kodunu, gelen bayt sayisini ve hata metnini yazar.
+  #
+  # 2026-12-12: ASIL NEDEN bulundu — ag degil, boru. `printf "$body" | grep -q`
+  # `set -o pipefail` altinda calisiyordu: grep ilk eslesmede cikar, govde
+  # boru tamponundan (64 KB) buyukse printf SIGPIPE ile olur (141) ve boru
+  # "basarisiz" sayilir. Eslesme VAR, sonuc "bulunamadi". Sayfa 76 KB olunca
+  # uc denemede uc kez dustu ve saglam bir yayin geri alindi. Yeniden uretme:
+  # 40 denemede 14 dusus. Bu yuzden govde boruyla degil here-string ile
+  # verilir; `grep -q`'ya boruyla buyuk girdi VERME.
   contains() {
     local path="$1" needle="$2" label="$3"
     local body status attempt err
@@ -168,7 +195,7 @@ smoke_test() {
       body="$(curl -sS --max-time 20 \
         --resolve "kurankesfi.tr:443:127.0.0.1" "https://kurankesfi.tr$path" 2>"$err")"
       status=$?
-      if [ "$status" -eq 0 ] && printf '%s' "$body" | grep -qF -- "$needle"; then
+      if [ "$status" -eq 0 ] && grep -qF -- "$needle" <<<"$body"; then
         if [ "$attempt" -gt 1 ]; then
           printf '    %-34s %s (%s. denemede)\n' "$path" "$label" "$attempt"
         else
@@ -196,11 +223,17 @@ smoke_test() {
   # engellenir. Bir kez oldu (2026-09-04). Bu yuzden CSP'nin kendisi okunuyor.
   header_contains() {
     local path="$1" needle="$2" label="$3"
-    local headers
-    headers="$(curl -sS -D - -o /dev/null --max-time 20 \
-      --retry 3 --retry-delay 1 --retry-all-errors \
-      --resolve "kurankesfi.tr:443:127.0.0.1" "https://kurankesfi.tr$path" 2>/dev/null)" || headers=""
-    if printf '%s' "$headers" | grep -qiF -- "$needle"; then
+    local headers="" attempt
+    # curl'un kendi --retry'si burada CALISMAZ: yeniden denerken basliklari
+    # yazdigi stdout'u (boru) basa saramaz ve 23 ile cikar (2026-12-12'de
+    # olculdu). Bu yuzden deneme dongusu elle.
+    for attempt in 1 2 3; do
+      headers="$(curl -sS -D - -o /dev/null --max-time 20 \
+        --resolve "kurankesfi.tr:443:127.0.0.1" "https://kurankesfi.tr$path" 2>/dev/null)" && break
+      headers=""
+      sleep 1
+    done
+    if grep -qiF -- "$needle" <<<"$headers"; then
       printf '    %-34s %s\n' "$path" "$label"
     else
       printf '    %-34s %s BULUNAMADI\n' "$path" "$label"
@@ -290,7 +323,7 @@ smoke_test() {
   if curl -sf --max-time 10 http://127.0.0.1:4380/api/iletisim/durum >/dev/null 2>&1; then
     printf '    %-34s %s\n' "/api/iletisim" "arka uc ayakta"
   else
-    printf '    %-34s %s\n' "/api/iletisim" "ARKA UC CEVAP VERMIYOR (pm2: kuran-iletisim)"
+    printf '    %-34s %s\n' "/api/iletisim" "ARKA UC CEVAP VERMIYOR (systemctl status kuran-iletisim)"
     fail=1
   fi
   # Geri kalan her sey: 0 bayt JS garantisini sunucu tarafinda zorlayan sey bu.
@@ -305,7 +338,31 @@ smoke_test() {
   # demektir ve bu sessizce olur.
   csp_must_not_have "/bakara-suresi/153" "form-action 'self'"
 
-  [ "$fail" -eq 0 ] || die "duman testi basarisiz"
+  # Kanonik adres (2026-11-20): duz HTTP, www ve sondaki egik cizgi 301 ile
+  # https://kurankesfi.tr/... adresine gitmeli. Yonlendirme duserse site
+  # calismaya devam eder ve kimse fark etmez.
+  redirects_to() {
+    local url="$1" expect="$2" port="$3" host="$4"
+    local out
+    out="$(curl -sS -o /dev/null -w '%{http_code} %{redirect_url}' --max-time 20 \
+      --retry 3 --retry-delay 1 --retry-all-errors \
+      --resolve "$host:$port:127.0.0.1" "$url" 2>/dev/null)" || out="baglanti-hatasi"
+    if [ "$out" = "301 $expect" ]; then
+      printf '    %-34s %s\n' "$url" "301 -> $expect"
+    else
+      printf '    %-34s %s  (beklenen 301 %s) BASARISIZ\n' "$url" "$out" "$expect"
+      fail=1
+    fi
+  }
+  redirects_to "http://kurankesfi.tr/sureler"       "https://kurankesfi.tr/sureler" 80  kurankesfi.tr
+  redirects_to "https://www.kurankesfi.tr/sureler"  "https://kurankesfi.tr/sureler" 443 www.kurankesfi.tr
+  redirects_to "https://kurankesfi.tr/sureler/"     "https://kurankesfi.tr/sureler" 443 kurankesfi.tr
+
+  # die DEGIL return: cagiran taraf basarisizlikta onceki yayina donebilsin.
+  if [ "$fail" -ne 0 ]; then
+    log "duman testi BASARISIZ"
+    return 1
+  fi
   log "duman testi temiz"
 }
 
@@ -316,11 +373,11 @@ cmd_rollback() {
   previous="$(list_releases | grep -v "^${active}$" | tail -1)"
   [ -n "$previous" ] || die "geri alinacak onceki yayin yok"
 
+  take_lock
   log "geri aliniyor: $active -> $previous"
-  ln -sfn "$RELEASES/$previous" "$CURRENT.tmp"
-  mv -Tf "$CURRENT.tmp" "$CURRENT"
+  point_current "$previous"
   reload_nginx
-  smoke_test
+  smoke_test || die "geri alinan yayin ($previous) duman testini gecemedi"
   log "geri alindi: $previous"
 }
 
@@ -335,6 +392,12 @@ cmd_deploy() {
   pages="$(find "$DIST" -name '*.html' | wc -l)"
   [ "$pages" -ge 6000 ] || die "yalnizca $pages HTML dosyasi var; 6000+ bekleniyordu. Build eksik."
 
+  # Site ici baglanti denetimi (~1 dk). Kirik baglantili build YAYINLANMAZ:
+  # 2026-10-18 yayini 6 350 kirik /dinle bagiyla cikmisti, duman testi
+  # yalnizca sayfalarin kendisine baktigi icin yakalamamisti.
+  log "site ici baglantilar denetleniyor"
+  node "$REPO_ROOT/scripts/build/check_links.mjs" "$DIST" || die "kirik site ici baglanti var; yayin YAPILMADI"
+
   # Yer kontrolu: yeni yayin + mevcut yayin ayni anda diskte duracak.
   local need_mb free_mb
   need_mb="$(du -sm "$DIST" | cut -f1)"
@@ -346,8 +409,12 @@ cmd_deploy() {
   stamp="$(date -u +%Y%m%dT%H%M%SZ)"
   target="$RELEASES/$stamp"
 
+  take_lock
   log "yayin $stamp — $pages sayfa, ${need_mb} MB (bos: ${free_mb} MB)"
   mkdir -p "$RELEASES"
+
+  # Onceki kosudan yarim kalmis kopyalar (kilit bizde, baska yazan yok).
+  find "$RELEASES" -maxdepth 1 -name '*.part' -exec rm -rf {} +
 
   # .part son ana kadar: kopyalama yarida kesilirse yarim dizin 'current'
   # olamaz, adindan da belli olur.
@@ -372,12 +439,20 @@ cmd_deploy() {
 
   # Atomik gecis: ln -sfn yeni bir bag yazar, mv -T onu tek islemde
   # 'current' uzerine tasir. Ziyaretci hicbir an iki surum arasinda kalmaz.
-  ln -sfn "$target" "$CURRENT.tmp"
-  mv -Tf "$CURRENT.tmp" "$CURRENT"
+  point_current "$stamp"
   log "current -> $stamp${before:+  (onceki: $before)}"
 
   reload_nginx
-  smoke_test
+  # Duman testi gecmezse bozuk surum canlida BIRAKILMAZ: onceki yayina
+  # donulur. Basarisiz yayin dizini incelenebilsin diye silinmez.
+  if ! smoke_test; then
+    if [ -n "$before" ] && [ -d "$RELEASES/$before" ]; then
+      point_current "$before"
+      reload_nginx
+      die "duman testi basarisiz; onceki yayina donuldu: $before (basarisiz yayin: $target)"
+    fi
+    die "duman testi basarisiz ve donulecek onceki yayin yok; $stamp canlida"
+  fi
 
   # Eski yayinlari buda; yayindaki asla silinmez.
   local active
@@ -395,7 +470,7 @@ cmd_deploy() {
 case "${1:-}" in
   --rollback) cmd_rollback ;;
   --list)     cmd_list ;;
-  --smoke)    smoke_test ;;
+  --smoke)    smoke_test || die "duman testi basarisiz" ;;
   "")         cmd_deploy ;;
   *)          die "bilinmeyen secenek: $1 (--rollback | --list | --smoke veya bos)" ;;
 esac

@@ -1,0 +1,12 @@
+# /etc/systemd/system/kuran-gece-yayini.timer
+[Unit]
+Description=kurankesfi.tr gece yayini — her gece 00:05
+
+[Timer]
+# Sunucu saati Europe/Istanbul; "bugun" blogu da yerel tarihe gore secilir.
+OnCalendar=*-*-* 00:05:00
+# Sunucu o saatte kapaliysa acilinca calisir.
+Persistent=true
+
+[Install]
+WantedBy=timers.target

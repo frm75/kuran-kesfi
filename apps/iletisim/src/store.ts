@@ -2,6 +2,8 @@ import { mkdirSync } from "node:fs";
 import { dirname } from "node:path";
 import Database from "better-sqlite3";
 import { config } from "./config.js";
+import { MAX_ATTEMPTS } from "./retry.js";
+import type { RetryState } from "./retry.js";
 
 /**
  * Mesaj deposu — SQLite.
@@ -58,6 +60,20 @@ const db = (() => {
     CREATE INDEX IF NOT EXISTS message_created_idx ON message (created_at);
     CREATE INDEX IF NOT EXISTS message_unsent_idx  ON message (mail_sent) WHERE mail_sent = 0;
   `);
+  /*
+   * Yeniden deneme sutunlari (2026-12). Tablo canlida zaten var; CREATE TABLE
+   * IF NOT EXISTS onu degistirmez, bu yuzden eksik sutun burada eklenir.
+   * Eski satirlar `attempts = 0` ile baslar: dusmus olanlar ilk turda denenir.
+   */
+  const columns = new Set(
+    (database.pragma("table_info(message)") as { name: string }[]).map((column) => column.name),
+  );
+  if (!columns.has("attempts")) {
+    database.exec("ALTER TABLE message ADD COLUMN attempts INTEGER NOT NULL DEFAULT 0");
+  }
+  if (!columns.has("last_attempt_at")) {
+    database.exec("ALTER TABLE message ADD COLUMN last_attempt_at TEXT");
+  }
   return database;
 })();
 
@@ -68,8 +84,16 @@ const insert = db.prepare(`
 
 const deleteOld = db.prepare("DELETE FROM message WHERE created_at < ?");
 
-const markSent = db.prepare("UPDATE message SET mail_sent = 1, mail_error = NULL WHERE id = ?");
-const markFailed = db.prepare("UPDATE message SET mail_sent = 0, mail_error = ? WHERE id = ?");
+const markSent = db.prepare(`
+  UPDATE message SET mail_sent = 1, mail_error = NULL,
+         attempts = attempts + 1, last_attempt_at = @at
+   WHERE id = @id
+`);
+const markFailed = db.prepare(`
+  UPDATE message SET mail_sent = 0, mail_error = @error,
+         attempts = attempts + 1, last_attempt_at = @at
+   WHERE id = @id
+`);
 
 /** SAKLAMA_GUN'den eski mesajlari siler; silinen satir sayisini dondurur. */
 export function purgeOld(now: Date = new Date()): number {
@@ -98,8 +122,58 @@ export function saveMessage(message: NewMessage): number {
 }
 
 export function recordMailResult(id: number, error: string | null): void {
-  if (error === null) markSent.run(id);
-  else markFailed.run(error.slice(0, 500), id);
+  const at = new Date().toISOString();
+  if (error === null) markSent.run({ id, at });
+  else markFailed.run({ id, at, error: error.slice(0, 500) });
+}
+
+export interface UnsentMessage extends RetryState {
+  id: number;
+  message: NewMessage;
+}
+
+interface UnsentRow {
+  id: number;
+  created_at: string;
+  kind: MessageKind;
+  verse_ref: string | null;
+  name: string | null;
+  email: string | null;
+  body: string;
+  attempts: number;
+  last_attempt_at: string | null;
+}
+
+const selectUnsent = db.prepare(`
+  SELECT id, created_at, kind, verse_ref, name, email, body, attempts, last_attempt_at
+    FROM message
+   WHERE mail_sent = 0 AND attempts < ?
+   ORDER BY id
+`);
+
+/** Hâlâ denenebilecek mesajlar; vadesinin gelip gelmedigine retry.ts karar verir. */
+export function unsentMessages(): UnsentMessage[] {
+  return (selectUnsent.all(MAX_ATTEMPTS) as UnsentRow[]).map((row) => ({
+    id: row.id,
+    attempts: row.attempts,
+    lastAttemptAt: row.last_attempt_at,
+    createdAt: row.created_at,
+    message: {
+      kind: row.kind,
+      verseRef: row.verse_ref,
+      name: row.name,
+      email: row.email,
+      body: row.body,
+    },
+  }));
+}
+
+/** Deneme hakki biten mesaj sayisi — artik kendiliginden gitmeyecek, elle okunmali. */
+export function abandonedCount(): number {
+  const row = db
+    .prepare("SELECT count(*) AS n FROM message WHERE mail_sent = 0 AND attempts >= ?")
+    .get(MAX_ATTEMPTS) as { n: number };
+  return row.n;
 }
 
 /** Gonderilememis mesaj sayisi — saglik ucunda gorunur. */

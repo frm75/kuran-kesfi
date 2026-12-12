@@ -1,0 +1,68 @@
+/* --- Modüller ---------------------------------------------------------- */
+
+.lp-mods {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--border);
+  background-color: var(--border);
+  list-style: none;
+}
+@media (min-width: 40rem) {
+  .lp-mods {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (min-width: 64rem) {
+  .lp-mods {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+.lp-mod {
+  padding: var(--space-6);
+  background-color: var(--bg-primary);
+  transition: background-color var(--duration-normal) var(--ease-out);
+}
+.lp-mod:hover {
+  background-color: var(--bg-elevated);
+}
+.lp-mod h3 {
+  margin: 0 0 var(--space-2);
+  color: var(--text-primary);
+  font-family: var(--font-heading);
+  font-size: var(--text-lg);
+  font-weight: var(--fw-medium);
+}
+.lp-mod.is-soon h3 {
+  color: var(--text-muted);
+}
+.lp-mod p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  line-height: var(--lh-normal);
+}
+
+/* --- Durum etiketi (hazır / yakında) ------------------------------------ */
+
+/* Renk TEK BAŞINA anlam taşımaz: metin de yazıyor, kenarlık biçimi de
+   ayrışıyor (DESIGN.md §1). */
+.state {
+  display: inline-block;
+  margin: var(--space-3) 0 0;
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-xs);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.state-hazir {
+  border: 1px solid var(--success);
+  color: var(--success);
+}
+.state-yakinda {
+  border: 1px dashed var(--text-muted);
+  color: var(--text-muted);
+}

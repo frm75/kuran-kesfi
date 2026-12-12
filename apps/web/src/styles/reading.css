@@ -1,0 +1,438 @@
+/* --- Sayfa dipnotları ----------------------------------------------------- */
+
+/*
+ * Künye, lisans ve editoryal uyarılar sayfanın altında toplanıyor; metnin
+ * içinde yalnız küçük bir üst rakam duruyor (kullanıcı kararı 2026-09-08).
+ *
+ * Görsel dil meal dipnotlarıyla (`footnote-marker`) aynı: okuyan kişi ikinci
+ * bir kalıp öğrenmesin.
+ */
+.pn-mark {
+  font-size: 0.62em;
+  font-variant-numeric: tabular-nums;
+  line-height: 0;
+  vertical-align: super;
+}
+.pn-mark a {
+  padding-inline: 0.15em;
+  color: var(--text-muted);
+  text-decoration: none;
+}
+.pn-mark a:hover,
+.pn-mark a:focus-visible {
+  color: var(--accent-text);
+  text-decoration: underline;
+}
+
+.pg-notlar {
+  margin: 2.5rem 0 0;
+  padding-block-start: 1rem;
+  border-block-start: 1px solid var(--border);
+}
+.pn-baslik {
+  margin: 0 0 0.5rem;
+  color: var(--text-muted);
+  font-family: var(--font-body);
+  font-size: var(--text-xs);
+  font-weight: var(--fw-medium);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.pn-list {
+  margin: 0;
+  padding-inline-start: 1.6rem;
+  color: var(--text-muted);
+  /* Bilerek çok küçük: bu metinler referans, okuma gövdesi değil. */
+  font-size: 0.78rem;
+  line-height: 1.55;
+}
+.pn-list > li {
+  margin-block-end: 0.4rem;
+}
+.pn-list > li::marker {
+  font-variant-numeric: tabular-nums;
+}
+.pn-text + .source-badge {
+  margin-block-start: 0.15rem;
+}
+
+/*
+ * Not listesindeki kaynak rozeti sadeleşir.
+ *
+ * Rozet KALDIRILMADI — CLAUDE.md kural 4 kaynaklı içeriğin rozetsiz render
+ * edilmesini yasaklıyor. Ama liste zaten çerçeveli bir bağlam; ikinci bir
+ * kutu kenarlığı gürültü olurdu.
+ */
+.pn-list .source-badge {
+  display: inline;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: inherit;
+  color: inherit;
+}
+.pn-list .badge-icon {
+  display: none;
+}
+.pn-back {
+  margin-inline-start: 0.35rem;
+  color: var(--text-muted);
+  text-decoration: none;
+}
+.pn-back:hover,
+.pn-back:focus-visible {
+  color: var(--accent-text);
+}
+
+/* Dipnota atlanınca hedef satır kısa süre vurgulanır — nereye gittiği belli olsun. */
+.pn-list > li:target,
+.pg-notlar:target {
+  background: var(--accent-muted);
+  border-radius: var(--radius-sm);
+}
+
+/* --- Ayet sayfası düzeni (2026-09-08 yeniden sıralandı) ------------------- */
+
+/*
+ * Öne çıkan meal — sayfanın asıl cevabı.
+ *
+ * "Enfâl 25 ne diyor?" sorusunun karşılığı 8. bölümdeydi: okuyan kişi
+ * tefsirden, kelime dökümünden, ilgili ayetlerden ve 76 yazmadan geçip en
+ * alta iniyordu (kullanıcı kararı 2026-09-08). Öntanımlı meal artık Arapça
+ * metnin hemen altında ve gövde yazısı biraz daha büyük.
+ */
+.verse-primary {
+  margin: var(--space-6) 0 var(--space-4);
+  padding-inline-start: var(--space-4);
+  border-inline-start: 2px solid var(--accent-muted);
+}
+.verse-primary .translation-text {
+  font-size: var(--text-lg);
+  line-height: var(--lh-relaxed);
+}
+.verse-primary-alt {
+  margin: var(--space-3) 0 0;
+  font-size: var(--text-sm);
+}
+.verse-journal {
+  margin: var(--space-4) 0 0;
+  font-size: var(--text-sm);
+}
+
+/*
+ * Katlanır bölümler.
+ *
+ * Uzun bölümler (tefsir, kelime dökümü, yazmalar, 26 meal) kapalı açılıyor:
+ * sayfa bir ekranda taranabilsin, isteyen açsın. <details> BETİKSİZ çalışır —
+ * ayet sayfalarında `script-src` kapalı ve öyle kalıyor.
+ *
+ * `summary` öntanımlı olarak `display: list-item`; `.sec-head` onu flex'e
+ * çevirince tarayıcının açılır üçgeni kaybolur. Bu yüzden işaret elle
+ * konuyor ve `::-webkit-details-marker` kapatılıyor (Safari).
+ */
+.sec-fold > summary {
+  cursor: pointer;
+  list-style: none;
+}
+.sec-fold > summary::-webkit-details-marker {
+  display: none;
+}
+.sec-fold > summary::after {
+  content: "▸";
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+.sec-fold[open] > summary::after {
+  content: "▾";
+}
+.sec-fold > summary:hover h2 {
+  color: var(--accent-text);
+}
+
+/* Keşif bölümündeki "İlgili ayetler" alt başlığı. */
+.rel-block {
+  margin-block-start: var(--space-6);
+}
+.rel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2) var(--space-3);
+  margin: 0 0 var(--space-3);
+  font-family: var(--font-heading);
+  font-weight: var(--fw-normal);
+  font-size: var(--text-md);
+}
+
+/* --- Sure okuma akışı: konu bölümleri (2026-09-09) ----------------------- */
+
+/*
+ * Bakara 286 ayetlik tek düz listeydi — başlık yok, ara yok, dinlenme noktası
+ * yok. Bölümleme 114 surenin hepsinde zaten vardı ve yalnızca ayet
+ * sayfasında görünüyordu (kullanıcı kararı 2026-09-09).
+ */
+.rd-topic + .rd-topic {
+  margin-block-start: var(--space-8);
+}
+.rd-topic-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-2);
+  padding-block-end: var(--space-2);
+  border-block-end: 1px solid var(--accent-muted);
+  scroll-margin-top: var(--space-4);
+}
+.rd-topic-title {
+  flex: 1;
+  color: var(--text-secondary);
+  font-family: var(--font-heading);
+  font-size: var(--text-md);
+  font-weight: var(--fw-normal);
+}
+.rd-topic-range {
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+/* Konu başlığı bölümün İLK ayetiyle bitişik durmalı; listenin kendi üst
+   çizgisi burada ikinci bir çizgi olurdu. */
+.rd-topic .verse-list > li:first-child {
+  border-top: 0;
+}
+
+/* Konu dizini — 44 başlıklı Bakara'da tek gezinme aracı. Betiksiz. */
+.rd-index {
+  margin-block-end: var(--space-6);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+.rd-index > summary {
+  padding: var(--space-2) var(--space-3);
+  color: var(--text-secondary);
+  cursor: pointer;
+  font-size: var(--text-sm);
+}
+.rd-index-count {
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+.rd-index-list {
+  margin: 0;
+  padding: 0 var(--space-3) var(--space-2);
+  list-style: none;
+  font-size: var(--text-sm);
+}
+.rd-index-list a {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  padding-block: 0.25rem;
+  text-decoration: none;
+}
+.rd-index-title {
+  flex: 1;
+  color: var(--text-secondary);
+}
+.rd-index-list a:hover .rd-index-title {
+  color: var(--accent-text);
+}
+.rd-index-range {
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+.rd-index-note {
+  margin: 0;
+  padding: 0 var(--space-3) var(--space-3);
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+}
+
+/*
+ * Cüz sınırı.
+ *
+ * `.verse-list > li` iki sütunlu ızgara; işaret iki sütunu da kaplasın diye
+ * `grid-column: 1 / -1`. Sayfa işareti konulmadı — Bakara 48 sayfa sürüyor,
+ * 48 işaret akışı bölerdi.
+ */
+.v-juz {
+  grid-column: 1 / -1;
+  margin: 0 0 var(--space-3);
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  letter-spacing: 0.1em;
+  text-align: center;
+  text-transform: uppercase;
+}
+.v-juz::before,
+.v-juz::after {
+  content: "";
+  display: inline-block;
+  width: 2.5rem;
+  margin-inline: var(--space-2);
+  border-block-start: 1px solid var(--border-strong);
+  vertical-align: middle;
+}
+
+/* --- Pasaj karşılaştırma (/<sure>/karsilastir/<konu>) -------------------- */
+
+/*
+ * Künye satırındaki karşılaştırma kapısı.
+ *
+ * Önce her konu başlığında duruyordu; 44 tekrar hem gürültüydü hem geç fark
+ * ediliyordu (kullanıcı kararı 2026-09-09). Artık başlığın künye çipleriyle
+ * aynı satırda, meal seçicinin sağında.
+ *
+ * Dolgu sitenin kendi CTA kalıbı (`.ilt-submit`): altın zemin + sayfa zemini
+ * rengi metin. Çipler arasında tek dolgulu öğe olduğu için gözü çekiyor.
+ */
+.chip-cta {
+  display: inline-block;
+  padding: 0.3rem 0.85rem;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--bg-primary);
+  font-size: var(--text-sm);
+  font-weight: var(--fw-medium);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color var(--duration-fast) var(--ease-out);
+}
+.chip-cta:hover,
+.chip-cta:focus-visible {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+/* Konu dizinindeki satır başı karşılaştırma bağlantısı — okuma akışında
+   düğme yok, belirli bir bölüme buradan giriliyor. */
+.rd-index-list > li {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+}
+.rd-index-list > li > a:first-child {
+  flex: 1;
+  min-width: 0;
+}
+.rd-index-cmp {
+  flex: none;
+  color: var(--accent-text);
+  font-size: var(--text-xs);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.rd-index-cmp:hover,
+.rd-index-cmp:focus-visible {
+  text-decoration: underline;
+}
+
+/*
+ * Meal süzgeci — 27 Türkçe mealin hepsi listede, dördü öntanımlı açık.
+ *
+ * Kural her meal için aynı: "kutusu işaretli DEĞİLSE gizle". Öncelikli dördün
+ * kutusu HTML'de `checked` geldiği için onlar açık başlıyor. Görünürlük
+ * kuralları sayfa içinde satır içi veriliyor (yazar listesi veriden geliyor).
+ *
+ * `:has()` desteklemeyen tarayıcıda kutular hiçbir şey yapmaz ve BÜTÜN mealler
+ * görünür kalır — içerik kaybı olmaz, yalnız sayfa uzar.
+ *
+ * Panel KAPALI geliyor: okuma ekranında 27 kutu dikkat dağıtır.
+ */
+.kf {
+  margin: 0 0 var(--space-6);
+}
+.kf-sum {
+  display: inline-block;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+.kf-sum:hover {
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+.kf-count {
+  margin-inline-start: var(--space-2);
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+.kf-body {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  gap: 0 var(--space-6);
+  margin-top: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background-color: var(--bg-elevated);
+}
+.kf-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 2.4rem;
+  border-bottom: 1px solid var(--border);
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+/* Öntanımlı açık olanlar işaretlensin — renk tek başına anlam taşımaz
+   (DESIGN.md §1), bu yüzden metin etiketi kullanılıyor. */
+.kf-pri {
+  margin-inline-start: auto;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+}
+.kf-note {
+  grid-column: 1 / -1;
+  margin: var(--space-3) 0 0;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+}
+
+.kcmp-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.kcmp-list > li {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr);
+  gap: 0 var(--space-3);
+  padding-block: var(--space-5);
+  border-top: 1px solid var(--border);
+  scroll-margin-top: var(--space-4);
+}
+.kcmp-list > li:first-child {
+  border-top: 0;
+}
+.kcmp-list > li:target {
+  background-color: var(--accent-muted);
+  border-radius: var(--radius-md);
+}
+/*
+ * Mealler yan yana; dar alanda alt alta düşer.
+ *
+ * `auto-fit` boş rayları toplar: üç meal gizlenince kalan tek meal bütün
+ * genişliği alır, iki tanesi kalınca ikisi eşit paylaşır.
+ */
+.kcmp-meals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
+  gap: var(--space-3) var(--space-5);
+  margin-block-start: var(--space-3);
+}
+.kcmp-missing {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}

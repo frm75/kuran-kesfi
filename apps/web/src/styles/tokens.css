@@ -1,0 +1,172 @@
+/* =============================================================================
+   §1 Renk token'ları — DESIGN.md
+
+   Karanlık mod birincildir; temel değerler burada.
+   ========================================================================== */
+
+:root {
+  color-scheme: dark light;
+
+  /* --- Zemin (afişteki mürekkep laciverdi) --- */
+  --bg-primary: #071023; /* sayfa zemini */
+  --bg-elevated: #0c1b33; /* kart, panel */
+  --bg-overlay: #132743; /* modal, dropdown */
+
+  /* --- Metin (parşömen) --- */
+  --text-primary: #efe6d3; /* 15,29:1 */
+  --text-secondary: #cfc7b6; /* 11,29:1 */
+  --text-muted: #b9b2a2; /* 8,99:1 */
+
+  /* --- Birincil vurgu: pirinç/altın --- */
+  --accent: #c9a253; /* ZEMİN rengi — CTA dolgusu, ince süs çizgisi */
+  --accent-hover: #e0c489;
+  --accent-muted: #8a7238; /* pasif altın — ZEMİN, metin olarak kullanılmaz */
+  /*
+   * Metin ve anlam taşıyan kenarlık için altın.
+   *
+   * Açık modda --accent (#C9A253) kağıt üzerinde 2,45:1 veriyor; bağlantı
+   * metni için AA sınırı 4,5:1. Altını büsbütün koyulaştırmak markayı
+   * bozardı, bu yüzden zemin/metin ikiye ayrıldı. Karanlık modda --accent
+   * zaten 7,93:1 olduğu için aynı değer.
+   */
+  --accent-text: #c9a253; /* 7,93:1 */
+
+  /*
+   * --- İkincil vurgu: firuze ---
+   *
+   * Plan §22'de altın "tek vurgu" idi; 2026-09-04 tasarımıyla ikinci bir
+   * vurgu girdi. Marka rengi DEĞİL, ayrım rengi: yalnızca "alternatif görüş"
+   * ve keşif ağı bağlantılarında kullanılır, CTA'da kullanılmaz.
+   * Tasarımdaki #3E8E86 kart üzerinde 4,44:1 kalıyordu (sınır 4,5); hue
+   * korunarak açıldı.
+   */
+  --teal: #449c93; /* 5,80:1 · tasarım #3E8E86 → 4,44:1 kalıyordu */
+
+  /* --- Kenarlık --- */
+  /* DEKORATİF: kart çerçevesi, ayraç. Anlam taşımaz, kontrast eşiği yok.
+     Anlam taşıyan kenarlık --accent-text / --teal / --text-muted kullanır. */
+  --border: #1e3355;
+  --border-strong: #2e4a7a;
+  /* FORM ALANI çerçevesi — anlam taşır (alanın nerede olduğunu gösterir),
+     WCAG 1.4.11 gereği zemine karşı en az 3:1. --border-strong 1,7–2,2:1'de
+     kalıyordu. En kötü zemin (--bg-elevated) ile 3,38:1. */
+  --border-control: #5878b0;
+
+  /* --- Durum --- */
+  --success: #6fbf8e; /* 8,60:1 */
+  --warning: #c9a253;
+  --danger: #e3736e; /* 6,27:1 */
+
+  /* --- Harita: COGRAFYA rengi (DESIGN.md §1 "Harita Renkleri") ---
+     --bg-* ARAYUZ rengidir ("sayfanin zemini", "kartin zemini"); hicbiri
+     "su" ya da "toprak" demez. Ilk surumde harita denizi --bg-primary ile
+     boyaniyordu ve acik modda deniz kum gibi, kara kagit gibi okunuyordu.
+     Statik SVG harita ile MapLibre haritasi AYNI ikiliyi kullanir. */
+  --map-water: #050f1f;
+  --map-land: #12233d;
+}
+
+/* Açık mod — sistem tercihi, kullanıcı açıkça "dark" seçmediyse */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --bg-primary: #efe6d3; /* parşömen */
+    --bg-elevated: #fbf7ea;
+    --bg-overlay: #ffffff;
+
+    --text-primary: #071023; /* 15,29:1 */
+    --text-secondary: #3c4657; /* 7,67:1 */
+    --text-muted: #69614f; /* 4,95:1 */
+
+    /* --accent zemin olarak KOYU MODDAKİ değerde kalır: altın dolgu üzerinde
+       koyu lacivert metin iki modda da 7,93:1. Metin sürümü ayrı. */
+    --accent: #c9a253;
+    --accent-hover: #dcb974;
+    --accent-muted: #e4d5ae;
+    --accent-text: #7c601f; /* 4,77:1 · #C9A253 kağıt üzerinde 2,45:1 kalıyordu */
+
+    --teal: #2e6a64; /* 5,04:1 */
+
+    --border: #dcd2ba;
+    --border-strong: #c9bfa0;
+    --border-control: #887d5f; /* parşömen zeminde 3,29:1 */
+
+    --success: #2f6b45; /* 5,11:1 */
+    --warning: #7c601f;
+    --danger: #9b3a36; /* 5,55:1 */
+
+    --map-water: #dce7ec;
+    --map-land: #f6f1e2;
+  }
+}
+
+/* Kullanıcının açık seçimi sistem tercihini ezer */
+:root[data-theme="light"] {
+  --bg-primary: #efe6d3;
+  --bg-elevated: #fbf7ea;
+  --bg-overlay: #ffffff;
+
+  --text-primary: #071023;
+  --text-secondary: #3c4657;
+  --text-muted: #69614f;
+
+  --accent: #c9a253;
+  --accent-hover: #dcb974;
+  --accent-muted: #e4d5ae;
+  --accent-text: #7c601f;
+
+  --teal: #2e6a64;
+
+  --border: #dcd2ba;
+  --border-strong: #c9bfa0;
+  --border-control: #887d5f;
+
+  --success: #2f6b45;
+  --warning: #7c601f;
+  --danger: #9b3a36;
+
+  --map-water: #dce7ec;
+  --map-land: #f6f1e2;
+}
+
+/* Güven derecesi renkleri — DESIGN.md §1 "Güven ve Rozet Renkleri".
+   Renk TEK BAŞINA anlam taşımaz; kenarlık biçimi ve metin de ayrışır. */
+:root {
+  --confidence-kesin: var(--success);
+  --confidence-muhtemel: var(--warning);
+  --confidence-rivayet: var(--text-muted);
+}
+
+/* =============================================================================
+   §3 Boşluk · §4 Yuvarlaklık ve gölge · §5 Hareket — DESIGN.md
+   Tema ile değişmezler, doğrudan tanımlanır.
+   ========================================================================== */
+
+:root {
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-24: 6rem;
+
+  --content-narrow: 36rem; /* okuma sütunu, 65-75 karakter */
+  --content-normal: 40rem; /* landing okuma satırı (--read) */
+  --content-wide: 73.75rem; /* landing bölümleri (--wide, 1180px) */
+  --content-full: 90rem; /* harita, graf */
+
+  /* Cormorant Garamond 300–500 taşır. 600/700 YOK: başlık fontu o ağırlıkları
+     içermiyor, istenirse tarayıcı sentetik kalın çizer ve serif bozulur. */
+  --fw-light: 300;
+  --fw-normal: 400;
+  --fw-medium: 500;
+  --fw-semi: 600;
+  --fw-bold: 700;
+
+  --lh-tight: 1.2;
+  --lh-normal: 1.5;
+  --lh-relaxed: 1.75;
+  --lh-arabic: 2;
+}

@@ -191,6 +191,16 @@ export async function handleCommand(chatId: string, text: string): Promise<void>
       return;
     }
 
+    /*
+     * Sohbet kimligini soyler. Isletim icindir (kuran-izleme uyarilarinin
+     * gidecegi sohbeti bulmak); /yardim'da listelenmez. Kisinin yalnizca KENDI
+     * sohbet kimligini dondurur, hicbir sey kaydetmez.
+     */
+    case "kimlik": {
+      await sendMessage(chatId, `Bu sohbetin kimligi: <code>${chatId}</code>`);
+      return;
+    }
+
     case "yardim":
     case "help": {
       await sendMessage(chatId, HELP);

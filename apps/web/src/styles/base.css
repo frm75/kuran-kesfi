@@ -1,0 +1,61 @@
+/* =============================================================================
+   Temel stiller
+   ========================================================================== */
+
+@layer base {
+  :root {
+    /* Kullanıcı ayarı: yazı boyutu (plan §7). Ölçek rem tabanlı olduğu için
+       kök boyut değişince her şey orantılı büyür. */
+    font-size: 100%;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    font-family: var(--font-body);
+    font-size: var(--text-base);
+    line-height: var(--lh-normal);
+    font-synthesis-weight: none;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Başlıklar serif — DESIGN.md §2 */
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-heading);
+    font-weight: var(--fw-semi);
+    line-height: var(--lh-tight);
+  }
+
+  /* Odak halkası her zaman görünür. outline:none tek başına kullanılmaz. */
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
+  }
+
+  a {
+    color: var(--accent-text);
+    text-underline-offset: 0.2em;
+  }
+  a:hover {
+    color: var(--accent-hover);
+  }
+
+  hr {
+    border: 0;
+    border-top: 1px solid var(--border);
+  }
+
+  /* Arapça bloklar. dir="rtl" işaretlemede verilir; burada yalnızca tipografi. */
+  [lang="ar"] {
+    font-family: var(--font-arabic);
+    font-size: var(--text-ar-md);
+    line-height: var(--lh-arabic);
+    /* Arapça'da kelime kırma yok */
+    word-break: keep-all;
+  }
+}

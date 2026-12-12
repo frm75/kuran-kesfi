@@ -26,6 +26,17 @@ tarayıcı ──POST /api/iletisim──▶ nginx ──▶ 127.0.0.1:4380 (bu 
 - **Ziyaretçinin adresi gönderen yapılmaz** — doğrulanmamıştır, başkası adına
   mail göndermek olurdu. Yalnızca `Reply-To` olur.
 
+## Gönderilemeyen posta
+
+Posta düşerse mesaj veritabanında `mail_sent = 0` olarak durur ve servis onu
+**kendiliğinden yeniden dener**: 5 dk, 15 dk, 1 sa, 3 sa, 6 sa, 12 sa, sonra günde
+bir. 10 denemeden sonra (~4 gün) bırakır; satır silinmez. Kurallar
+`src/retry.ts`, döngü `src/server.ts` (dakikada bir, tur başına en fazla 5 mesaj).
+
+Sağlık ucunda iki sayı var: `gonderilemeyen` (henüz gitmemiş, bırakılanlar dahil)
+ve `vazgecilen` (deneme hakkı bitmiş — biri elle okumalı). Süreç, kayıt ile
+gönderim arasında ölürse o mesaj da iki dakika sonra denenir.
+
 ## Ne saklanmıyor
 
 IP adresi, tarayıcı bilgisi, referans adresi **saklanmaz** (plan §1.2, §1.3).
@@ -47,7 +58,7 @@ pnpm --filter @kuran/iletisim build
 pm2 start apps/iletisim/dist/server.js --name kuran-iletisim --time
 pm2 save
 
-curl -s http://127.0.0.1:4380/api/iletisim/durum   # {"ok":true,"smtp":…}
+curl -s http://127.0.0.1:4380/api/iletisim/durum   # {"ok":true,"smtp":…,"gonderilemeyen":0,"vazgecilen":0}
 ```
 
 Yapılandırma repo kökündeki `.env` içinde (`FORM_PORT`, `FORM_DB_PATH`,

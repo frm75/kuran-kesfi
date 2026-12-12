@@ -117,11 +117,14 @@ Sunucuda başka uygulamalar çalışıyor. Herhangi bir kurulum/servis işlemind
 5. Servis ve cron adları `kuran-` ön ekiyle
 6. Kurulum sonunda `docs/DEPLOY_REPORT.md`'ye port, servis, yol ve yedek listesini yaz
 
-Dağıtım kökü: `/opt/kuran/`, build çıktısı `/opt/kuran/dist/`, güncelleme atomik (`dist_new` → `mv`).
+Depo: `/opt/kuran/`, build çıktısı `apps/web/dist/`. Yayın: `/www/wwwroot/kurankesfi.tr/releases/<UTC>` +
+atomik `current` sembolik bağı (`pnpm run deploy`). Servisler systemd altında, `kuran` kullanıcısıyla
+(`infra/systemd/`); yedek `docs/YEDEK.md`.
 
 ## Oturum devri
 **`docs/DURUM.md` bağlam sıfırlandığında ilk okunacak dosyadır**: yayındaki modüller, komut sırası,
-yapılmayanlar ve NEDENİ, bir kez yaşanmış tuzaklar, sıradaki adımlar. Büyük bir iş bitince güncellenir.
+yayın kapıları, işletim, açık kararlar, yapılmayanlar ve NEDENİ, bir kez yaşanmış tuzaklar. Büyük bir iş
+bitince güncellenir; kısa kalır. Modüllerin kuruluş gerekçeleri `docs/DURUM-ARSIV-2026-09.md`'de.
 
 ## Arayüz
 - **`docs/DESIGN.md` tasarım sisteminin tek kaynağıdır.** Renk token'ları, tip ölçeği, boşluk/yuvarlaklık/gölge
@@ -169,7 +172,7 @@ yapılmayanlar ve NEDENİ, bir kez yaşanmış tuzaklar, sıradaki adımlar. Bü
   build'i durdurur. `<SourceBadge>` bileşeni silinmedi; ileride kıssa/kavram gibi çok kaynaklı içerikte
   gerekirse kullanılır. CC BY-NC-SA 4.0 (`data/LICENSE`)
 - **İç sayfalar tanıtım sayfasının dilini konuşur** (2026-09-05): `.pg-*`, `.chip`, `.fact-row`,
-  `.surah-grid`, `.verse-list`, `.meal-grid` sınıfları `global.css` "Sayfa düzenleri" bölümünde.
+  `.surah-grid`, `.verse-list`, `.meal-grid` sınıfları `apps/web/src/styles/layout.css` içinde.
   Yeni sayfa düz Tailwind yardımcılarıyla değil bu sınıflarla kurulur; düzen SIKI tutulur
 - **İçerik katmanı `data/**` altında elle yazılır, veritabanı türetilmiş kopyadır.** Kıssa, konum,
   kavram, ilke ve zaman çizelgesi dosyaları tek gerçek kaynaktır; `pnpm content:import` onları

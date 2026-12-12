@@ -87,16 +87,14 @@ HAProxy `:5010` primary'ye, `:5011` replica'lara yönlendiriyor. Bu cluster esen
 
 **Karar:** Build veritabanı bu cluster'a açılmaz. Yerine izole bir Docker PostgreSQL kullanılır (`kuran-pg`, `127.0.0.1:4322`), yalnızca build makinesinde çalışır. Plan §6 ile uyumludur: "PostgreSQL yalnızca build aşamasında; üretimde veritabanı yok."
 
-### 2.2 Node sürümü Astro'yu 5.x'te sınırlıyor
+### 2.2 Node sürümü: sistem 20, Astro için proje-yerel 22
 
-Sistem Node v20.20.2'dir ve pm2'deki üç üretim uygulaması ona bağlıdır; yükseltilmedi.
+Sistem Node v20.20.2'dir ve sunucudaki başka üretim uygulamaları ona bağlıdır; yükseltilmedi.
 
 | Paket | Seçilen | Neden |
 |---|---|---|
 | pnpm | 10.34.5 | `engines.node >=18.12` — Node 20 uyumlu. Corepack'in çektiği pnpm 11 Node ≥22.13 istiyordu ve `ERR_UNKNOWN_BUILTIN_MODULE: node:sqlite` ile çöküyordu. |
-| Astro | 5.18.2 | Astro 6 ve 7 `engines.node >=22.12.0` istiyor. 5.18.2, `18.20.8 \|\| ^20.3.0 \|\| >=22.0.0` destekliyor. |
-
-Astro 7'ye geçmek istenirse proje-yerel Node 22 (fnm/nvm) kurulması gerekir; sistem Node'una dokunmadan yapılabilir. Astro 5 bu proje için (statik çıktı, island mimarisi, content collections) yeterlidir.
+| Astro | 7.4.13 | Node ≥22.23 ister; yalnız Astro komutları proje-yerel Node 22 ile çalışır (aşağıda "Astro 7 / Node 22"). 2026-11-20'ye kadar 5.18.2 idi. |
 
 ### 2.3 `api.acikkuran.com` erişilemiyor
 
@@ -944,3 +942,126 @@ Uygulama sırası: yedek `/www/server/panel/vhost/nginx/kurankesfi.tr.conf.bak.2
 **Logrotate (bekliyor):** gizlilik sayfası erişim günlükleri için 30 gün taahhüt eder. Kurulum:
 `sudo cp infra/logrotate/kurankesfi.tr /etc/logrotate.d/kurankesfi.tr` ardından `sudo logrotate -d /etc/logrotate.d/kurankesfi.tr` ile deneme.
 İletişim mesajlarının 90 günlük silmesi `apps/iletisim` içinde kodda uygulanır; servisin yeniden başlatılması gerekir.
+
+# Sertleştirme turu (2026-11-20)
+
+Proje denetiminin 0–2. aşamaları. Yayın `20261120T130258Z`.
+
+| Ne | Önce | Şimdi |
+|---|---|---|
+| Servisler | pm2 altında `root` | systemd, `kuran` kullanıcısı, kum havuzu — `infra/systemd/` |
+| Servis sırları | bütün `.env` | `/etc/kuran/iletisim.env`, `/etc/kuran/bot.env` (`600 root`) |
+| `var/` | `755`, dosyalar `644` | `700 kuran`, dosyalar `600` |
+| Yayın ağacı | `www:www` | `root:root`, nginx yalnız okur |
+| HTTP, `www`, sondaki `/` | 200 / 200 / 404 | 301 → `https://kurankesfi.tr/...` |
+| TLS | 1.1+, 3DES, RSA anahtar değişimi | 1.2+, yalnız ECDHE + AEAD |
+| 0-RTT | açık | kapalı |
+| `/api/iletisim` | sınır yalnız serviste | ek olarak nginx `limit_req` 6/dk (429) |
+| Yedek | yok | gecelik yerel, `/opt/kuran-yedek` — `docs/YEDEK.md` |
+| Erişim günlüğü | döndürülmüyor (Eylül'den beri) | `/etc/logrotate.d/kuran-nginx`, 14 gün |
+| Deploy | duman testi düşerse bozuk sürüm kalır | önceki yayına döner; `flock` |
+| `nodemailer` | 6.10.1 | 10.6.1 |
+
+**Depo dışı dosyalar:** `/etc/systemd/system/kuran-{iletisim,bot}.service`, `/etc/kuran/*.env`,
+`/etc/cron.d/kuran-backup`, `/etc/logrotate.d/kuran-nginx`, kullanıcı `kuran` (uid 996).
+
+**Yedek:** `/www/server/panel/vhost/nginx/kurankesfi.tr.conf.bak.202611201310`.
+
+**pm2:** `kuran-iletisim` ve `kuran-bot` kayıtları silindi; pm2'de yalnız `pm2-logrotate` kaldı.
+Yukarıdaki 2026-09-07 bölümündeki "pm2, fork" satırı artık geçerli değil.
+
+**Doğrulandı:** duman testi temiz · üç yönlendirme 301 · `AES128-SHA` el sıkışması reddediliyor ·
+8 ardışık POST'un 7.'si 429 · formdan deneme mesajı kaydedildi ve e-postası gönderildi (#5) ·
+`.well-known/acme-challenge` port 80'den ve `www` adından 200.
+
+**Açık kalan:** sunucu dışı yedek (özel kova gerekiyor); izleme/uyarı; gönderilemeyen e-postanın
+yeniden denenmesi.
+
+---
+
+## Astro 7 / Node 22 (2026-11-20)
+
+Astro 5.18.2 → 7.4.13. Astro 7 Node ≥22.23 ister; sistem Node'u (20.20.2) başka uygulamalara
+bağlı olduğu için **dokunulmadı**. Yerine proje-yerel bir Node kuruldu ve yalnız Astro ona bağlandı.
+
+| Ne | Nerede |
+|---|---|
+| Node 22.23.5 (resmî `linux-x64` tarball, SHA256 doğrulandı) | `/opt/kuran-node/` |
+| Sarmalayıcı | `scripts/ops/node22.sh` (`KURAN_NODE22` ile başka yol verilebilir) |
+| Onu kullananlar | `apps/web/package.json` → `dev`, `build`, `preview`, `typecheck` |
+| Sistem Node 20'de kalanlar | `pnpm install`, bütün `tsx` betikleri, `kuran-iletisim`, `kuran-bot` |
+
+**Neden iki Node:** `better-sqlite3` yerel modüldür ve tek bir Node ABI'sine karşı derlenir.
+`pnpm install` her zaman sistem Node'unda çalışmalı; Node 22 ile kurulursa servisler açılmaz.
+
+**Yeniden kurulum / sürüm yükseltme:**
+
+```bash
+V=22.23.5
+curl -fsSLO https://nodejs.org/dist/v$V/node-v$V-linux-x64.tar.xz
+curl -fsSL https://nodejs.org/dist/v$V/SHASUMS256.txt | grep linux-x64.tar.xz | sha256sum -c -
+mkdir -p /opt/kuran-node && tar -xJf node-v$V-linux-x64.tar.xz -C /opt/kuran-node --strip-components=1
+```
+
+**Kod değişikliği:** tek satır — `astro.config.mjs` içinde `compressHTML: true`. Astro 7'nin
+varsayılanı (`"jsx"`) satır içi öğeler arasındaki boşlukları da siliyor; `true` Astro 5 davranışını korur.
+
+**Doğrulandı:** `astro check` 0 hata · 14 394 sayfa (~8 dk, öncekiyle aynı) · dosya kümesi yayındakiyle
+aynı (yalnız bir CSS dosyasının adı değişti) · 14 394 HTML, boşluk ve varlık kodlaması
+(`&#34;` → `&quot;`) normalleştirildiğinde bire bir aynı · satır içi betik yok (CSP değişmedi) ·
+tarayıcıda ana sayfa, ayet, `/ara`, `/gunluk`, `/dinle`, `/harita`, `/kissa/hz-yusuf` hatasız.
+
+**Tuzak:** `dist`'i `127.0.0.1` üzerinden sunup haritayı denemek yanıltır — `medya.kurankesfi.tr`
+CORS'u yalnız gerçek origin'e izin verir, karolar gelmeyince canlı harita gizlenir. Playwright'ta
+`https://kurankesfi.tr/**` isteklerini `route` ile yerel `dist`'ten doldur.
+
+**Geri dönüş:** `git revert` + sistem Node'unda `pnpm install`. `/opt/kuran-node` kalabilir, zararsız.
+
+## Şema sapma denetimi (2026-12-12)
+
+Canlı `kuran-pg` şeması depodaki DDL ile karşılaştırıldı (`infra/db/schema.sql` +
+`packages/schema/migrations/postgres/001_init.sql`, geçici veritabanına kurulup katalogdan).
+
+**Canlıya uygulanan değişiklik** (tek işlem, tablo boştu):
+
+```sql
+ALTER TABLE scholar_note DROP CONSTRAINT scholar_note_note_type_check;
+ALTER TABLE scholar_note ADD CONSTRAINT scholar_note_note_type_check CHECK (note_type IN
+  ('tefsir','nuzul_sebebi','ilke_aciklamasi','yaygin_anlayisa_farkli_bakis',
+   'kissa_detayi','kavram_aciklamasi','kok_aciklamasi','genel'));
+```
+
+Kısıt 2026-09-04'ten beri eski değeri (`dogru_bilinen_yanlis`) taşıyordu; Zod şeması ve üretilen
+göç o gün değişmiş, canlıya uygulanmamıştı.
+
+**Depoya eklenen:** `location.elevation_m` kolon açıklaması (`schema.sql`'de yoktu, canlıda vardı).
+
+**Yeni betik:** `scripts/ops/kuran-schema-check.sh` (`pnpm lint:schema`). Kapsayıcıda
+`kuran_schema_check` adlı geçici veritabanı kurar, iş bitince siler. Kolon sırası, enum etiket
+sırası ve `import_state` tablosu (kodda kurulur) bilerek karşılaştırma dışıdır. Sonuç: 778 nesne,
+canlı = depo.
+
+## İletişim formu — posta yeniden deneme (2026-12-12)
+
+`kuran-iletisim` yeni kodla yeniden başlatıldı. Servis açılışta `message` tablosuna iki sütun
+ekledi (`attempts`, `last_attempt_at`). Öncesinde servis durdurulup veritabanı yedeklendi:
+`/opt/kuran/var/iletisim.sqlite{,-wal,-shm}.bak.20261212`. Yeni paket, servis, cron ya da
+yapılandırma anahtarı yok.
+
+## İzleme ve uyarı (2026-12-12)
+
+Kurulan: `/etc/systemd/system/kuran-izleme.service` + `kuran-izleme.timer` (etkin, 5 dk),
+`/etc/kuran/izleme.env` (600 root; `IZLEME_TELEGRAM_CHAT_ID` aynı gün dolduruldu, deneme bildirimi gitti), durum dizini
+`/var/lib/kuran-izleme`. Yeni paket yok (curl, jq, openssl, docker mevcut). Betik
+`scripts/ops/kuran-izleme.sh`; root çalışır, yalnız okur. İlk tur: 10 denetim temiz.
+
+Kaldırmak için: `systemctl disable --now kuran-izleme.timer`, iki birim dosyasını ve
+`/var/lib/kuran-izleme` dizinini sil.
+
+## Gece yayını ve hero WebM (2026-12-12)
+
+Kurulan: `/etc/systemd/system/kuran-gece-yayini.service` + `.timer` (etkin, her gece 00:05).
+`kuran-izleme` betiğine "bugun" denetimi eklendi (ana sayfadaki tarih bugünün tarihi mi).
+Hero videosuna VP9 kodlaması eklendi (`/media/hero.webm`, 5,0 MB); `hero.mp4` bayt bayt aynı
+kaldı ve yedek kaynak olarak duruyor. nginx değişmedi (`video/webm` MIME türü ve
+`media-src 'self'` zaten vardı). Yeni paket yok (ffmpeg'de libvpx-vp9 mevcut).

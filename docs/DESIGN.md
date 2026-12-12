@@ -6,7 +6,7 @@ tüm bileşenler bu token'lardan beslenir.
 **Referans görsel:** `docs/landing.html` (2026-09-04) ve proje logosu — mürekkep laciverdi zemin, pirinç vurgu,
 altın çerçeveli hilal-rahle amblemi.
 
-**Uygulanmış hâli:** `apps/web/src/styles/global.css`. Buradaki her değer orada token olarak durur; hex ve px
+**Uygulanmış hâli:** `apps/web/src/styles/` (`global.css` yalnız `@import` sırası; token'lar `tokens.css`'te). Buradaki her değer orada token olarak durur; hex ve px
 kod içine gömülmez. Bu dosyayla kod çelişirse **kod hatalıdır**.
 
 ---
@@ -448,7 +448,9 @@ birbirini takip eder; ayrım ince `--border` çizgisiyle.
 
 ### Bölüm sırası
 
-Plan §14.1'de. Uygulanmış hâli `apps/web/src/pages/index.astro`.
+Plan §14.1'de. Uygulanmış hâli `apps/web/src/pages/index.astro` (bölüm sırası),
+bölümler `apps/web/src/components/landing/`, ortak veri `apps/web/src/lib/landing.ts`,
+kurallar `apps/web/src/styles/landing/`.
 
 ### Tıklanabilir kart (`.lp-stretch`)
 

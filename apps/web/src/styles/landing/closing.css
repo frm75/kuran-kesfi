@@ -1,0 +1,59 @@
+/* --- Kapanış ----------------------------------------------------------- */
+
+.lp-closing {
+  padding-block: var(--space-16);
+  text-align: center;
+}
+@media (min-width: 48rem) {
+  .lp-closing {
+    padding-block: var(--space-24);
+  }
+}
+.lp-closing-logo {
+  width: 74px;
+  height: 74px;
+  margin: 0 auto var(--space-6);
+  opacity: 0.92;
+}
+.lp-closing-h {
+  max-width: 40rem;
+  margin: 0 auto;
+  color: var(--text-primary);
+  font-family: var(--font-heading);
+  font-size: var(--text-2xl);
+  font-style: italic;
+  font-weight: var(--fw-light);
+  line-height: 1.35;
+}
+.lp-closing-p {
+  max-width: 34rem;
+  margin: var(--space-6) auto 0;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  line-height: var(--lh-relaxed);
+}
+.lp-lic-list {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-1) var(--space-4);
+  max-width: 40rem;
+  margin: var(--space-8) auto 0;
+  font-size: var(--text-sm);
+  text-align: left;
+}
+@media (min-width: 40rem) {
+  .lp-lic-list {
+    grid-template-columns: auto 1fr;
+  }
+}
+.lp-lic-list dt {
+  color: var(--accent-text);
+  font-weight: var(--fw-medium);
+}
+.lp-lic-list dd {
+  margin: 0 0 var(--space-2);
+  color: var(--text-secondary);
+}
+.lp-closing .lp-hero-acts {
+  margin-top: var(--space-8);
+}

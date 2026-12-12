@@ -1,0 +1,159 @@
+---
+import { turkishAuthors } from "~/lib/landing";
+import { NAV } from "~/lib/nav";
+
+/** Ana sayfa — Ana sayfa menüsü — veri `lib/nav.ts`ten, görünüm `styles/landing/menu.css`. */
+
+interface MenuItem {
+  name: string;
+  note: string;
+  /** `undefined` = sayfa yok, "yakında" olarak basılır (dürüstlük kuralı). */
+  href: string | undefined;
+}
+
+/**
+ * Ana sayfaya ÖZEL üç madde — `nav.ts`e girmezler.
+ *
+ * "Meal Karşılaştırma" bir sayfa değil, ayet sayfasının içindeki bir panele
+ * açılan kestirme; "Mushaf Modu" ve "Sade Okuma" ise henüz yok. Üçü de site
+ * taksonomisinin parçası değil, bu sayfanın okuyucuya uzattığı kolaylıklar —
+ * bu yüzden şeritte (SiteNav) görünmezler, yalnızca burada.
+ *
+ * Karşılaştırma AYET sayfasında yaşıyor: bütün Türkçe mealler aynı anda,
+ * üstünde hangilerinin görüneceğini seçen JS'siz bir panel. Menü buraya,
+ * Fâtiha'nın ilk ayetine açılıyor — sabit ve tanıdık bir başlangıç. Eskiden
+ * `/sureler`e gidiyordu, yani "Sure Listesi" ile aynı yere; iki madde tek
+ * hedefti (kullanıcı bildirdi 2026-09-06).
+ */
+const okuEkMaddeler: MenuItem[] = [
+  {
+    name: "Meal Karşılaştırma",
+    note: `${String(turkishAuthors.length)} Türkçe meal yan yana; istediğinizi seçin`,
+    href: "/fatiha-suresi/1#mealler",
+  },
+  { name: "Mushaf Modu", note: "Sayfa düzeninde Arapça metin", href: undefined },
+  { name: "Sade Okuma", note: "Dikkat dağıtmayan tek sütun", href: undefined },
+];
+
+/**
+ * Menü — `src/lib/nav.ts` TEK KAYNAĞINDAN türetilir.
+ *
+ * 2026-09-08: bu sayfanın menüsü elle yazılıydı ve sitenin geri kalanıyla
+ * çelişiyordu. Şerit dört üst başlığa geçmişti (Oku · Anla · Keşfet ·
+ * Kaynaklar) ama ana sayfa — sitenin en çok açılan sayfası — hâlâ üç madde
+ * gösteriyordu: "Anla" hiç yoktu, Kavram/Kök/İlkeler ise "Keşfet"in altında
+ * duruyordu. Ana sayfa `bareHeader` ile açıldığı için SiteNav basılmıyor;
+ * çözüm şeridi buraya taşımak değil, VERİYİ tek kaynağa bağlamak oldu.
+ * Görünüm (lp-nav / lp-menu / lp-drop) olduğu gibi kaldı.
+ *
+ * Alt madde açıklaması `nav.ts`teki `blurb`tür; burada ikinci kez yazılmaz.
+ *
+ * Hub kendi çocuklarından biriyle aynı adresi taşıyabilir (/kaynaklar →
+ * "Kaynak Şeffaflığı"). Açılır listede o madde elenir; yoksa başlığın altında
+ * yine başlığın kendisine giden bir satır çıkardı. HubKartlari.astro da aynı
+ * süzgeci kullanıyor.
+ *
+ * Yalnızca var olan sayfalar bağlantıdır (dürüstlük kuralı, plan §1.5):
+ * `href === undefined` olan madde tıklanmaz, "yakında" yazar. Açılır listeler
+ * saf CSS — :hover / :focus-within, JS yok.
+ */
+const menu = NAV.map((hub) => ({
+  label: hub.label,
+  href: hub.href,
+  items: [
+    ...hub.children
+      .filter((child) => child.href !== hub.href)
+      .map<MenuItem>((child) => ({ name: child.label, note: child.blurb, href: child.href })),
+    ...(hub.href === "/oku" ? okuEkMaddeler : []),
+  ],
+}));
+---
+
+{/* --- Menü ------------------------------------------------------------ */}
+<nav class="lp-nav" aria-label="Ana gezinme">
+  <div class="lp-nav-in">
+    <a href="/" class="lp-brand">
+      <img src="/brand/logo-96.webp" width="38" height="38" alt="" aria-hidden="true" />
+      <span class="lp-brand-txt">
+        Kur'an-ı Kerim Keşfi
+        <em>kurankesfi.tr</em>
+      </span>
+    </a>
+
+    {/* Masaüstü menü: açılır listeler yalnızca CSS (:hover / :focus-within). */}
+    <ul class="lp-menu">
+      {
+        menu.map((entry) => (
+          <li class:list={["lp-mi", entry.items.length > 0 && "has"]}>
+            <a href={entry.href}>{entry.label}</a>
+            {entry.items.length > 0 && (
+              <div class="lp-drop">
+                {entry.items.map((item) =>
+                  item.href === undefined ? (
+                    <span class="is-soon">
+                      {item.name}
+                      <span>{item.note} — yakında</span>
+                    </span>
+                  ) : (
+                    <a href={item.href}>
+                      {item.name}
+                      <span>{item.note}</span>
+                    </a>
+                  ),
+                )}
+              </div>
+            )}
+          </li>
+        ))
+      }
+    </ul>
+
+    {/* Arama kapısı — şeritteki her sayfada olduğu gibi (2026-09-08).
+        Kutuya benzeyen bağlantı; gerçek <input> değil, çünkü CSP'de
+        `form-action 'none'` duruyor. Gerekçe Base.astro'da. */}
+    <a href="/ara" class="site-ara">
+      <svg
+        class="site-ara-ikon"
+        width="15"
+        height="15"
+        viewBox="0 0 16 16"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" stroke-width="1.6" />
+        <line x1="10.4" y1="10.4" x2="14" y2="14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+      </svg>
+      <span class="site-ara-metin">Ara</span>
+    </a>
+
+    <a href="/sureler" class="lp-nav-cta">Keşfetmeye başla</a>
+
+    {/* Mobil menü: <details> — betik gerektirmez. */}
+    <details class="lp-burger">
+      <summary aria-label="Menüyü aç"><span></span><span></span><span></span></summary>
+      <div class="lp-burger-panel">
+        {
+          menu.map((entry) => (
+            <div class="lp-burger-grp">
+              <a href={entry.href} class="is-head">
+                {entry.label}
+              </a>
+              {entry.items.map((item) =>
+                item.href === undefined ? (
+                  <span class="is-soon">{item.name} — yakında</span>
+                ) : (
+                  <a href={item.href} class="is-sub">
+                    {item.name}
+                  </a>
+                ),
+              )}
+            </div>
+          ))
+        }
+        <a href="/sureler" class="is-cta">
+          Keşfetmeye başla
+        </a>
+      </div>
+    </details>
+  </div>
+</nav>

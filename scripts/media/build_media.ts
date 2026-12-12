@@ -209,6 +209,51 @@ const EQ = "eq=gamma=1.55:saturation=1.30:contrast=1.06";
  */
 const CRF = 22;
 
+/*
+ * WebM (VP9) — ayni kesimin ikinci kodlamasi (2026-12-12).
+ *
+ * hero.mp4 9,1 MB ve ayni kalitede kucultulemiyor (olculdu, 2026-11-20).
+ * VP9 ayni goruntuyu yaklasik yari boyutta verir; bedeli col ve deniz
+ * karelerinde hafif doku kaybi. Kullanici bu takasi kabul etti.
+ *
+ * <video> once WebM'i, sonra MP4'u sunar: VP9 cozebilen tarayici kucuk dosyayi
+ * indirir, cozemeyen (eski Safari / iOS 17.4 oncesi) MP4'e duser. MP4'e
+ * DOKUNULMADI — yedek yol eskisiyle ayni kalir.
+ *
+ * WebM, yayinlanan MP4'ten degil ayri bir ANA KOPYADAN (crf MASTER_CRF)
+ * kodlanir: crf 22 ciktisini yeniden sikistirmak iki kayipli adimi ust uste
+ * bindirirdi.
+ */
+const VP9_CRF = 30;
+const MASTER_CRF = 10;
+
+function encodeWebm(master: string, target: string): void {
+  ffmpeg([
+    "-i",
+    master,
+    "-an",
+    "-c:v",
+    "libvpx-vp9",
+    // -b:v 0: sabit kalite kipi; yoksa crf yalnizca ust sinir olur.
+    "-crf",
+    String(VP9_CRF),
+    "-b:v",
+    "0",
+    "-deadline",
+    "good",
+    "-cpu-used",
+    "1",
+    "-row-mt",
+    "1",
+    "-pix_fmt",
+    "yuv420p",
+    // Dongu basina sarildiginda cozucu yakin bir anahtar kare bulsun.
+    "-g",
+    String(FPS * 10),
+    target,
+  ]);
+}
+
 const sha256 = (buf: Buffer): string => createHash("sha256").update(buf).digest("hex");
 
 function ffmpeg(args: string[]): void {
@@ -259,7 +304,7 @@ const STILL_BASE_H = 4320;
 const STILL_EQ = "eq=saturation=1.06:contrast=1.02";
 
 /** Parcalari xfade zinciriyle birlestirir; cikti sessizdir (-an). */
-function buildCut(target: string): void {
+function buildCut(target: string, crf: number = CRF): void {
   const inputs: string[] = [];
   for (const seg of SEGMENTS) {
     if (seg.kind === "src") {
@@ -351,7 +396,7 @@ function buildCut(target: string): void {
     "-c:v",
     "libx264",
     "-crf",
-    String(CRF),
+    String(crf),
     "-preset",
     "slower",
     "-profile:v",
@@ -423,6 +468,12 @@ async function main(): Promise<void> {
   buildCut(videoPath);
   const video = readFileSync(videoPath);
 
+  const masterPath = resolve(TMP, "hero-master.mp4");
+  const webmPath = resolve(TMP, "hero.webm");
+  buildCut(masterPath, MASTER_CRF);
+  encodeWebm(masterPath, webmPath);
+  const webm = readFileSync(webmPath);
+
   /*
    * Parlaklik profili + esik kontrolu.
    *
@@ -474,6 +525,7 @@ async function main(): Promise<void> {
   const posterJpg = await sharp(frameBuf).resize(1280).jpeg({ quality: 70, mozjpeg: true }).toBuffer();
 
   const produced = new Map<string, Buffer>([
+    ["hero.webm", webm],
     ["hero.mp4", video],
     ["hero-poster.webp", posterWebp],
     ["hero-poster.jpg", posterJpg],
@@ -497,6 +549,7 @@ async function main(): Promise<void> {
         eq: EQ,
         segments: SEGMENTS,
         crf: CRF,
+        vp9Crf: VP9_CRF,
         files: [...produced].map(([file, buf]) => ({
           file,
           bytes: buf.length,

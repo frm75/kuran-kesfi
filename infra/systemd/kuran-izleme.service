@@ -1,0 +1,23 @@
+# /etc/systemd/system/kuran-izleme.service
+# Izleme ve uyari turu (scripts/ops/kuran-izleme.sh). Kurulum: infra/systemd/README.md
+[Unit]
+Description=kurankesfi.tr izleme turu
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+# root calisir: docker, systemctl ve /opt/kuran-yedek (700 root) okunur.
+# Hicbir seyi degistirmez; yazdigi tek yer StateDirectory.
+# BOT_TOKEN bot ile ortaktir; sohbet kimligi izleme.env'de ("-": dosya yoksa da calisir).
+EnvironmentFile=/etc/kuran/bot.env
+EnvironmentFile=-/etc/kuran/izleme.env
+ExecStart=/opt/kuran/scripts/ops/kuran-izleme.sh
+StateDirectory=kuran-izleme
+StateDirectoryMode=0700
+TimeoutStartSec=120
+
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
