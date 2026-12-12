@@ -38,12 +38,17 @@ Bir yayının canlıya çıkması için sırayla hepsi geçmeli:
 |---|---|---|
 | Veritabanı güncelliği | `data/` değişmiş, `content:import` unutulmuş | `lint:refs` (build içinde) |
 | Referans linter | var olmayan ayet/slug/kaynak, şema dışı JSON | `lint:refs` |
+| Şema denetimi | canlı veritabanı şeması depodaki DDL'den sapmış | `pnpm lint:schema` (elle; şema değişince) |
 | `pnpm verify` | tip hatası, kırık test | `pnpm run deploy` başında |
 | Bağlantı denetimi | site içi kırık bağlantı (1,4 milyon bağ, ~1 dk) | `deploy.sh`, yayından önce |
 | Duman testi | CSP, yönlendirmeler, örnek sayfalar, form arka ucu | `deploy.sh`, yayından sonra |
 
-Duman testi kalırsa `deploy.sh` kendiliğinden önceki yayına döner (bu yol gerçek bir
-başarısız yayınla **denenmedi**).
+Duman testi kalırsa `deploy.sh` kendiliğinden önceki yayına döner (2026-12-12'de gerçek
+koşuda çalıştı).
+
+**Şema iki dosyadan kurulur, göç çalıştırıcısı yok:** `infra/db/schema.sql` (çekirdek, elle) +
+`packages/schema/migrations/postgres/001_init.sql` (hoca notu, Zod'dan üretilir). Canlıya
+değişiklik elle `ALTER` ile gider; ardından `pnpm lint:schema` temiz çıkmalı.
 
 ## İşletim (2026-11-20 sertleştirme turu)
 

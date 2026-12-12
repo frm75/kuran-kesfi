@@ -14,6 +14,7 @@
     "build:data": "pnpm build:packages && pnpm --filter @kuran/build data",
     "build:web": "pnpm --filter @kuran/web build",
     "lint:refs": "pnpm --filter @kuran/build lint:refs",
+    "lint:schema": "scripts/ops/kuran-schema-check.sh",
     "schema:generate": "pnpm --filter @kuran/schema schema:generate",
     "fonts": "pnpm --filter @kuran/fonts fonts",
     "fonts:check": "pnpm --filter @kuran/fonts fonts:check",

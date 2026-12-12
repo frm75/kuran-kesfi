@@ -984,3 +984,27 @@ CORS'u yalnız gerçek origin'e izin verir, karolar gelmeyince canlı harita giz
 `https://kurankesfi.tr/**` isteklerini `route` ile yerel `dist`'ten doldur.
 
 **Geri dönüş:** `git revert` + sistem Node'unda `pnpm install`. `/opt/kuran-node` kalabilir, zararsız.
+
+## Şema sapma denetimi (2026-12-12)
+
+Canlı `kuran-pg` şeması depodaki DDL ile karşılaştırıldı (`infra/db/schema.sql` +
+`packages/schema/migrations/postgres/001_init.sql`, geçici veritabanına kurulup katalogdan).
+
+**Canlıya uygulanan değişiklik** (tek işlem, tablo boştu):
+
+```sql
+ALTER TABLE scholar_note DROP CONSTRAINT scholar_note_note_type_check;
+ALTER TABLE scholar_note ADD CONSTRAINT scholar_note_note_type_check CHECK (note_type IN
+  ('tefsir','nuzul_sebebi','ilke_aciklamasi','yaygin_anlayisa_farkli_bakis',
+   'kissa_detayi','kavram_aciklamasi','kok_aciklamasi','genel'));
+```
+
+Kısıt 2026-09-04'ten beri eski değeri (`dogru_bilinen_yanlis`) taşıyordu; Zod şeması ve üretilen
+göç o gün değişmiş, canlıya uygulanmamıştı.
+
+**Depoya eklenen:** `location.elevation_m` kolon açıklaması (`schema.sql`'de yoktu, canlıda vardı).
+
+**Yeni betik:** `scripts/ops/kuran-schema-check.sh` (`pnpm lint:schema`). Kapsayıcıda
+`kuran_schema_check` adlı geçici veritabanı kurar, iş bitince siler. Kolon sırası, enum etiket
+sırası ve `import_state` tablosu (kodda kurulur) bilerek karşılaştırma dışıdır. Sonuç: 778 nesne,
+canlı = depo.

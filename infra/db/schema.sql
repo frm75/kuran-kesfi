@@ -505,6 +505,9 @@ CREATE TABLE location (
   CONSTRAINT location_coords_together CHECK ((lat IS NULL) = (lng IS NULL))
 );
 
+COMMENT ON COLUMN location.elevation_m IS
+  'Deniz seviyesinden yukseklik (m). OLCUM verisi: Esri Elevation servisinden bir kez cekilir (pnpm data:elevation), data/locations/locations.json icinde saklanir. Site build''i servise baglanmaz.';
+
 CREATE TABLE location_source (
   location_id integer NOT NULL REFERENCES location (id) ON DELETE CASCADE,
   source_id   integer NOT NULL REFERENCES source (id),
