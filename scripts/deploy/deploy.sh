@@ -178,6 +178,14 @@ smoke_test() {
   #
   # Simdi: govde en fazla uc kez denenir ve dusen denetim curl'un cikis
   # kodunu, gelen bayt sayisini ve hata metnini yazar.
+  #
+  # 2026-12-12: ASIL NEDEN bulundu — ag degil, boru. `printf "$body" | grep -q`
+  # `set -o pipefail` altinda calisiyordu: grep ilk eslesmede cikar, govde
+  # boru tamponundan (64 KB) buyukse printf SIGPIPE ile olur (141) ve boru
+  # "basarisiz" sayilir. Eslesme VAR, sonuc "bulunamadi". Sayfa 76 KB olunca
+  # uc denemede uc kez dustu ve saglam bir yayin geri alindi. Yeniden uretme:
+  # 40 denemede 14 dusus. Bu yuzden govde boruyla degil here-string ile
+  # verilir; `grep -q`'ya boruyla buyuk girdi VERME.
   contains() {
     local path="$1" needle="$2" label="$3"
     local body status attempt err
@@ -186,7 +194,7 @@ smoke_test() {
       body="$(curl -sS --max-time 20 \
         --resolve "kurankesfi.tr:443:127.0.0.1" "https://kurankesfi.tr$path" 2>"$err")"
       status=$?
-      if [ "$status" -eq 0 ] && printf '%s' "$body" | grep -qF -- "$needle"; then
+      if [ "$status" -eq 0 ] && grep -qF -- "$needle" <<<"$body"; then
         if [ "$attempt" -gt 1 ]; then
           printf '    %-34s %s (%s. denemede)\n' "$path" "$label" "$attempt"
         else
@@ -218,7 +226,7 @@ smoke_test() {
     headers="$(curl -sS -D - -o /dev/null --max-time 20 \
       --retry 3 --retry-delay 1 --retry-all-errors \
       --resolve "kurankesfi.tr:443:127.0.0.1" "https://kurankesfi.tr$path" 2>/dev/null)" || headers=""
-    if printf '%s' "$headers" | grep -qiF -- "$needle"; then
+    if grep -qiF -- "$needle" <<<"$headers"; then
       printf '    %-34s %s\n' "$path" "$label"
     else
       printf '    %-34s %s BULUNAMADI\n' "$path" "$label"
