@@ -1065,3 +1065,10 @@ Kurulan: `/etc/systemd/system/kuran-gece-yayini.service` + `.timer` (etkin, her 
 Hero videosuna VP9 kodlaması eklendi (`/media/hero.webm`, 5,0 MB); `hero.mp4` bayt bayt aynı
 kaldı ve yedek kaynak olarak duruyor. nginx değişmedi (`video/webm` MIME türü ve
 `media-src 'self'` zaten vardı). Yeni paket yok (ffmpeg'de libvpx-vp9 mevcut).
+
+## Sunucu dışı yedek (2026-12-12)
+
+Kurulan: `/etc/kuran/yedek.env` (`600 root`; üretilmiş `YEDEK_PASSPHRASE`, boş `YEDEK_R2_*`).
+Yeni betik `scripts/ops/kuran-offsite.sh`; `kuran-backup.sh` sonunda çağırır, `kuran-izleme`
+"yedek-dis" denetimi izler. Yeni paket yok (`gpg`, `curl --aws-sigv4` mevcut). Kova bilgileri
+girilene kadar betik bir şey yüklemez. Ayrıntı `docs/YEDEK.md`.
