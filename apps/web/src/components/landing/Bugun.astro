@@ -1,0 +1,91 @@
+---
+import Translation from "~/components/Translation.astro";
+import { getVerseDetail, verseLabel } from "~/lib/data";
+import { surahs, totals, defaultAuthor } from "~/lib/landing";
+
+/** Ana sayfa — 8. Kur'an'da bugün. */
+
+/**
+ * "Kur'an'da Bugün" — build gününe göre seçilir.
+ *
+ * Sunucu tarafı kod yok; site tamamen statik. Bu yüzden ayet BUILD anında
+ * seçilir ve bir sonraki build'e kadar aynı kalır. Sayfada bu açıkça yazıyor;
+ * "her gün değişir" denip değişmemesi yalan olurdu.
+ */
+const buildDate = new Date();
+const dayOfYear = Math.floor(
+  (buildDate.getTime() - new Date(buildDate.getFullYear(), 0, 0).getTime()) / 86_400_000,
+);
+const featuredIndex = (dayOfYear * 137) % totals.verses;
+let running = 0;
+let featuredSurahId = 1;
+let featuredVerseNumber = 1;
+for (const surah of surahs) {
+  if (running + surah.verseCount > featuredIndex) {
+    featuredSurahId = surah.id;
+    featuredVerseNumber = featuredIndex - running + 1;
+    break;
+  }
+  running += surah.verseCount;
+}
+const featured = getVerseDetail(featuredSurahId, featuredVerseNumber);
+const featuredTranslation = featured.translations.find((t) => t.authorSlug === defaultAuthor.slug);
+const featuredDateLabel = buildDate.toLocaleDateString("tr-TR", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+});
+---
+
+{/* --- 8. Kur'an'da Bugün -------------------------------------------- */}
+<section class="lp-sec" id="bugun" aria-labelledby="bugun-baslik">
+  <div class="lp-wrap">
+    <p class="rule-ornament" aria-hidden="true"><span></span></p>
+    <h2 id="bugun-baslik" class="lp-h2">Kur'an'da bugün</h2>
+    <p class="lp-lead">
+      {featuredDateLabel} — {verseLabel(featured.surahNameTr, featured.verseNumber)}
+    </p>
+
+    <div class="lp-today">
+      <div>
+        <p class="lp-today-ar" lang="ar" dir="rtl">{featured.textUthmani}</p>
+        {
+          featuredTranslation !== undefined && (
+            <div class="lp-today-meal">
+              <Translation
+                authorName={featuredTranslation.authorName}
+                authorSlug={featuredTranslation.authorSlug}
+                text={featuredTranslation.text}
+                footnotes={featuredTranslation.footnotes}
+                sourceDeclaredBy="sayfa altındaki kaynak ve atıf alanı"
+                anchorPrefix={`bugun-${featured.surahId}-${featured.verseNumber}`}
+              />
+            </div>
+          )
+        }
+        {
+          featured.transcriptionTr !== null && (
+            <p class="lp-today-tr" lang="tr">
+              {featured.transcriptionTr}
+            </p>
+          )
+        }
+      </div>
+
+      <div class="lp-today-side">
+        {/* Rozet yığını kaldırıldı; kalan tek şey mealin kime ait olduğu. */}
+        <h3>MEAL</h3>
+        <p class="lp-today-author">{defaultAuthor.name}</p>
+        <p class="lp-today-links">
+          <a href={`/${featured.surahSlug}/${featured.verseNumber}`}>
+            Bu ayetin bütün meallerini gör
+          </a>
+          <a href={`/${featured.surahSlug}`}>{featured.surahNameTr} suresini aç</a>
+        </p>
+        <p class="lp-note">
+          Site tamamen statiktir; bu ayet her yeni yayında değişir, saat başı değil.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>

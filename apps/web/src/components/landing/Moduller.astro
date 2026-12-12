@@ -1,0 +1,130 @@
+---
+import { totals, turkishAuthors, englishAuthors, heroVerseHref } from "~/lib/landing";
+
+/** Ana sayfa — 6. Modüller. */
+
+/**
+ * Modüller — plan §2. Durum dürüstçe işaretlenir.
+ *
+ * `to` yalnızca HAZIR modüllerde var. "Yakında" olanlar tıklanmaz: olmayan
+ * bir sayfaya bağlamak da, kendi bölümüne geri döndürmek de kullanıcıyı
+ * kandırır. Durum etiketi zaten ne olduğunu söylüyor.
+ */
+const modules = [
+  {
+    name: "Klasik okuma",
+    state: "hazir",
+    to: "/sureler",
+    note: `${totals.surahs} sure, ${totals.verses} ayet; Arapça metin ve meal yan yana.`,
+  },
+  {
+    name: "Meal karşılaştırma",
+    state: "hazir",
+    to: heroVerseHref,
+    note:
+      `${turkishAuthors.length} Türkçe ve ${englishAuthors.length} İngilizce meal yan yana. ` +
+      "Aynı ayetin farklı karşılanışını görün.",
+  },
+  {
+    name: "Çeviriyazı",
+    state: "hazir",
+    to: heroVerseHref,
+    note: "Her ayetin Latin harfli okunuşu. Arapça bilmeden de takip edilir.",
+  },
+  {
+    name: "Meal sahipliği",
+    state: "hazir",
+    to: "/kaynaklar",
+    note: "Her mealin ve tefsirin kime ait olduğu metnin yanında yazar.",
+  },
+  {
+    name: "Kelime ve kök",
+    state: "hazir",
+    to: "/kok",
+    note: "77.429 kelime, 1.641 kök. Kökten türevlere, türevlerden ayetlere.",
+  },
+  {
+    name: "Kıssalar",
+    state: "hazir",
+    to: "/kissalar",
+    note: "Kıssa akışı ve kronoloji; her adım ayete bağlı.",
+  },
+  {
+    name: "Kavram ağı",
+    state: "hazir",
+    to: "/kavramlar",
+    note: "Kavramdan ayete, ayetten kavrama; bağları izleyin.",
+  },
+  {
+    name: "Harita",
+    state: "hazir",
+    to: "/harita",
+    note: "Kıssaların coğrafyası. Liste alternatifi zorunlu.",
+  },
+  {
+    name: "Günlük ayet (Telegram)",
+    state: "hazir",
+    to: "/telegram",
+    note: "Her gün bir ayet ve bir ilke; kaynaklı, reklamsız, takipsiz.",
+  },
+  {
+    name: "Hoca notları",
+    state: "yakinda",
+    note: "Ders videolarından çıkarılmış açıklamalar, tam dakikasına bağlı.",
+  },
+  {
+    name: "Okuma günlüğü",
+    state: "hazir",
+    to: "/gunluk",
+    note: "Notlarınız ve ezber tekrarınız; sunucuda değil, cihazınızda.",
+  },
+  {
+    name: "Ses (kıraat)",
+    state: "hazir",
+    to: heroVerseHref,
+    note: "Her ayetin kıraati ayet sayfasında; Mishary Alafasy kaydı.",
+  },
+  {
+    name: "Çevrimdışı okuma",
+    state: "yakinda",
+    note: "Okuduğunuz cüz cihazınıza iner, bağlantı zayıfken de açılır.",
+  },
+] as const;
+
+const stateLabel = {
+  hazir: "hazır",
+  yakinda: "yakında",
+} as const;
+---
+
+{/* --- 6. Modüller ---------------------------------------------------- */}
+<section class="lp-sec" id="moduller" aria-labelledby="moduller-baslik">
+  <div class="lp-wrap">
+    <p class="rule-ornament" aria-hidden="true"><span></span></p>
+    <h2 id="moduller-baslik" class="lp-h2">Kullanacağınız araçlar</h2>
+    <p class="lp-lead">
+      Hepsi ücretsiz, hepsi hesap açmadan. Neyin hazır olduğu, neyin yolda olduğu
+      açıkça yazılıdır.
+    </p>
+
+    <ul class="lp-mods">
+      {
+        modules.map((module) => (
+          <li class:list={["lp-mod", module.state === "yakinda" && "is-soon"]}>
+            <h3>
+              {"to" in module ? (
+                <a href={module.to} class="lp-stretch">
+                  {module.name}
+                </a>
+              ) : (
+                module.name
+              )}
+            </h3>
+            <p>{module.note}</p>
+            <p class:list={["state", `state-${module.state}`]}>{stateLabel[module.state]}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>

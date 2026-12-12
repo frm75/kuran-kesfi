@@ -1,0 +1,93 @@
+---
+import { heroVerseHref } from "~/lib/landing";
+
+/** Ana sayfa — 4. Nasıl çalışır — ayet merkezli ağ. */
+
+/**
+ * Ayet merkezli ağ — §5'teki şemanın etiketleri (plan §15).
+ *
+ * `to`: bugün gerçekten çalışan şey nereye götürüyor. Bağlam ve Nüzul için
+ * hazır bir örnek sayfa var (hero ayetinin kendi sayfası ve suresi); Kök
+ * kendi bölümüne gider. Kalanlar henüz yok, "Kullanacağınız araçlar"a iner.
+ */
+
+const spokes = [
+  {
+    name: "Bağlam",
+    note: "Önceki ve sonraki ayetler, sure içindeki konu başlığı",
+    to: heroVerseHref,
+  },
+  { name: "Kıssa", note: "Ayetin parçası olduğu anlatı, kronolojik sırasıyla", to: "/kissalar" },
+  { name: "Kavram", note: "İçinde geçen kavramlar ve bağlı kavramlar", to: "/kavramlar" },
+  { name: "Kök", note: "Kelimelerin kökleri ve Kur'an'daki diğer kullanımları", to: "/kok" },
+  {
+    name: "Nüzul",
+    note: "İniş sırası, dönemi ve o döneme ait olaylar",
+    to: "/zaman",
+  },
+  { name: "Konum", note: "Anlatılan olayın geçtiği yer, güven derecesiyle", to: "/harita" },
+] as const;
+---
+
+{/* --- 4. Nasıl Çalışır ---------------------------------------------- */}
+<section class="lp-net" id="nasil" aria-labelledby="nasil-baslik">
+  <div class="lp-wrap lp-net-grid">
+    <div>
+      <p class="rule-ornament" aria-hidden="true"><span></span></p>
+      <h2 id="nasil-baslik" class="lp-h2">Merkezde ayet var</h2>
+      <p class="lp-lead">
+        Bir ayete tıkladığınızda tek bir meal değil, o ayetin bağlı olduğu her şey
+        açılır. Bulunduğunuz yerden başka bir yere geçmek tek tık sürer; nereden
+        geldiğinizi de unutmazsınız.
+      </p>
+      <ul class="lp-net-list">
+        {
+          spokes.map((spoke) => (
+            <li>
+              <a href={spoke.to} class="lp-stretch">
+                <b>{spoke.name}</b>
+              </a>
+              <span>{spoke.note}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <div class="lp-net-vis">
+      <svg viewBox="0 0 460 420" role="img" aria-labelledby="net-sema-baslik">
+        <title id="net-sema-baslik">
+          Ayet merkezli bağlantı şeması: merkezde ayet, çevresinde bağlam, kıssa,
+          kavram, kök, nüzul ve konum düğümleri.
+        </title>
+        <g class="lp-net-spoke">
+          <path
+            d="M230 210L108 96M230 210L352 96M230 210L64 210M230 210L396 210M230 210L108 324M230 210L352 324"
+          ></path>
+        </g>
+        <g class="lp-net-ring">
+          <path d="M108 96L352 96M64 210L108 324M396 210L352 324M108 96L64 210"></path>
+        </g>
+
+        <circle class="lp-net-core" cx="230" cy="210" r="46"></circle>
+        <text x="230" y="205" text-anchor="middle" class="lp-net-core-t">Ayet</text>
+        <text x="230" y="224" text-anchor="middle" class="lp-net-core-s">3:103</text>
+
+        <g class="lp-net-node">
+          <circle cx="108" cy="96" r="27"></circle>
+          <text x="108" y="100" text-anchor="middle">Bağlam</text>
+          <circle cx="352" cy="96" r="27"></circle>
+          <text x="352" y="100" text-anchor="middle">Kıssa</text>
+          <circle cx="64" cy="210" r="27"></circle>
+          <text x="64" y="214" text-anchor="middle">Kavram</text>
+          <circle cx="396" cy="210" r="27"></circle>
+          <text x="396" y="214" text-anchor="middle">Kök</text>
+          <circle cx="108" cy="324" r="27"></circle>
+          <text x="108" y="328" text-anchor="middle">Nüzul</text>
+          <circle cx="352" cy="324" r="27"></circle>
+          <text x="352" y="328" text-anchor="middle">Konum</text>
+        </g>
+      </svg>
+    </div>
+  </div>
+</section>

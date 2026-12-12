@@ -448,7 +448,9 @@ birbirini takip eder; ayrım ince `--border` çizgisiyle.
 
 ### Bölüm sırası
 
-Plan §14.1'de. Uygulanmış hâli `apps/web/src/pages/index.astro`.
+Plan §14.1'de. Uygulanmış hâli `apps/web/src/pages/index.astro` (bölüm sırası),
+bölümler `apps/web/src/components/landing/`, ortak veri `apps/web/src/lib/landing.ts`,
+kurallar `apps/web/src/styles/landing/`.
 
 ### Tıklanabilir kart (`.lp-stretch`)
 

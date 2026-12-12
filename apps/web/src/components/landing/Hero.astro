@@ -1,0 +1,82 @@
+---
+import { verseLabel } from "~/lib/data";
+import { turkishAuthors, englishAuthors, defaultAuthor, heroVerse, heroTranslation } from "~/lib/landing";
+
+/** Ana sayfa — 1. Hero. */
+---
+
+{/* --- 1. Hero ------------------------------------------------------- */}
+<header class="lp-hero">
+  {/*
+    Alt katman: hero videosu.
+
+    Sessiz, döngülü, `playsinline` — arka plan videosunun tarayıcıda
+    kendiliğinden oynaması bunları gerektirir. `poster` video inmeden
+    önce görünen kare; LCP'yi o taşır (12 KB WebP).
+
+    Video DEKORATİFTİR: anlattığı her şey sayfada zaten yazıyor. Bu
+    yüzden `aria-hidden` ve ekran okuyucuya hiç verilmiyor.
+
+    Sunucu CSP'sine `media-src 'self'` eklendi (2026-09-04); öncesinde
+    `default-src 'none'` bunu sessizce engelliyordu.
+
+    Figürsüz kurgu: kaynakta beş peygamber insan figürü olarak
+    görünüyordu, plan §20.3 gereği o aralıklar çıkarıldı. Kesim kararı
+    `scripts/media/build_media.ts` içinde kayıtlı.
+  */}
+  <video
+    class="lp-hero-video"
+    poster="/media/hero-poster.webp"
+    autoplay
+    muted
+    loop
+    playsinline
+    preload="metadata"
+    aria-hidden="true"
+    tabindex="-1"
+  >
+    <source src="/media/hero.mp4" type="video/mp4" />
+  </video>
+  <div class="lp-hero-veil" aria-hidden="true"></div>
+
+  <div class="lp-hero-in">
+    {/* Logo ve marka şeridi kaldırıldı (kullanıcı kararı 2026-09-06):
+        ikisi de üst şeritte zaten duruyor, hero'da tekrar edince
+        başlığın önüne geçiyorlardı. */}
+    <h1 class="lp-h1">
+      Oku. Anla. Keşfet.
+      <span class="lp-l2">Hayatına Taşı.</span>
+    </h1>
+
+    <p class="lp-hero-sub">
+      Kur'an'ı okumak bir başlangıçtır. Anlamak bir yolculuk, yaşamak ise hedeftir.
+    </p>
+
+    <p class="lp-hero-lede">
+      Bir ayeti açın; geçtiği kıssa, bağlı olduğu kavram, kökü, indiği dönem ve
+      anlatıldığı yer aynı anda önünüze gelsin. {turkishAuthors.length} Türkçe,
+      {" "}{englishAuthors.length} İngilizce meal ve kaynağı gösterilen açıklamalarla.
+    </p>
+
+    <p class="lp-hero-acts">
+      <a href="#kapilar" class="lp-btn lp-btn-p">Keşfetmeye başla</a>
+      <a href="/sureler" class="lp-btn lp-btn-s">Klasik okumaya geç</a>
+    </p>
+
+    <div class="lp-hero-verse">
+      <p class="lp-hv-ar" lang="ar" dir="rtl">{heroVerse.textUthmani}</p>
+      {
+        heroTranslation !== undefined && (
+          <p class="lp-hv-tr" lang="tr">
+            “{heroTranslation.text}”
+          </p>
+        )
+      }
+      <p class="lp-hv-src">
+        {verseLabel(heroVerse.surahNameTr, heroVerse.verseNumber)}
+        <span aria-hidden="true"> · </span>
+        {defaultAuthor.name} meali
+      </p>
+    </div>
+  </div>
+</header>

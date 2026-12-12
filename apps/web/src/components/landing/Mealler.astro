@@ -1,0 +1,37 @@
+---
+import { turkishAuthors, englishAuthors, defaultAuthor } from "~/lib/landing";
+
+/** Ana sayfa — 7. Mealler. */
+---
+
+{/* --- 7. Mealler -----------------------------------------------------
+    Eskiden burada iki ayrı bölüm vardı: "Kaynaklar" (lisans kartlarıyla)
+    ve "Kaynak Şeffaflığı" (rozet gösterimiyle). İkisi de kaldırıldı —
+    aynı şey sayfanın dört yerinde tekrarlanıyordu (kullanıcı kararı
+    2026-09-04). Kalan tek şey mealin KİME ait olduğu.
+
+    Yasal atıf KALDIRILMADI, yalnızca bu bölümden çıkarıldı: `<Attribution>`
+    her sayfanın altında duruyor ve `/kaynaklar` sayfası yerinde —
+    Açık Kuran verisi CC BY-NC-SA 4.0, atıf lisansın şartı. -------------- */}
+<section class="lp-sec" id="mealler" aria-labelledby="mealler-baslik">
+  <div class="lp-wrap">
+    <p class="rule-ornament" aria-hidden="true"><span></span></p>
+    <h2 id="mealler-baslik" class="lp-h2">{turkishAuthors.length} meal, yan yana</h2>
+    <p class="lp-lead">
+      Açılışta {defaultAuthor.name} meali gelir; dilediğinizi ekleyip çıkarabilirsiniz.
+      Her mealin altında kimin olduğu yazar.
+    </p>
+
+    <ul class="lp-chips">
+      {
+        turkishAuthors.map((author) => (
+          <li class:list={["lp-chip", author.priority !== null && "is-pri"]}>{author.name}</li>
+        ))
+      }
+    </ul>
+
+    <p class="lp-note">
+      Ayrıca {englishAuthors.length} İngilizce çeviri.
+    </p>
+  </div>
+</section>

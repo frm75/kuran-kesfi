@@ -1,0 +1,67 @@
+---
+import HaritaStatik from "~/components/HaritaStatik.astro";
+import { getLocations } from "~/lib/data";
+
+/** Ana sayfa — 5. Harita önizlemesi. */
+
+/**
+ * Harita onizlemesi icin konum sayilari.
+ *
+ * Sayilar VERIDEN gelir, koda yazilmaz. Ana sayfada elle yazilmis bir sayinin
+ * ne oldugu 2026-09-07'de goruldu: modul listesinde "26 meal" yaziyordu, ayni
+ * sayfanin hero'su ise veriden gelen 54'u basiyordu. Iki sayi tek sayfada.
+ */
+const locations = getLocations();
+const locationsByConfidence = {
+  kesin: locations.filter((l) => l.confidence === "kesin").length,
+  muhtemel: locations.filter((l) => l.confidence === "muhtemel").length,
+  gelenek: locations.filter((l) => l.confidence === "gelenek").length,
+  tartismali: locations.filter((l) => l.confidence === "tartismali").length,
+};
+---
+
+{/* --- 5. Harita ------------------------------------------------------ */}
+{/*
+  HARITA ANA SAYFAYA NEDEN STATIK GIRIYOR (2026-09-07, kullanici istegi:
+  "ana sayfaya da harita modulunu koyalim, ordan gitmek isteyen olabilir")
+
+  Ana sayfada `/harita`ya dort METIN baglantisi zaten vardi; eksik olan
+  haritanin GORUNMESIYDI. Etkilesimli MapLibre'yi buraya koymak ~970 KB
+  betik ve ana sayfanin CSP'sinde `script-src` acmak demekti; ikisi de
+  plan 20.4 basari olcutunu (LCP < 2 sn / 3G) ve "8200+ sayfa 0 bayt JS"
+  kuralini kirardi — ustelik ana sayfa sitenin en cok acilan sayfasi.
+
+  Statik SVG ayni veriyi, ayni kadraji, ayni pin bicimlerini kullaniyor.
+  Etkilesim isteyen bir tik otede: kartin tamami /harita'ya gidiyor.
+*/}
+<section class="lp-sec lp-harita" id="harita" aria-labelledby="harita-baslik">
+  <div class="lp-wrap lp-harita-grid">
+    <div class="lp-harita-metin">
+      <p class="rule-ornament" aria-hidden="true"><span></span></p>
+      <h2 id="harita-baslik" class="lp-h2">Kıssalar bir yerde geçti</h2>
+      <p class="lp-lead">
+        Nûh'un gemisi, Mûsâ'nın vadisi, Ashâb-ı Kehf'in mağarası — hepsinin bir
+        coğrafyası var. Harita <strong>"işte tam burası" demez</strong>: her konumun
+        ne kadar kesin olduğu yanında yazılı, farklı görüşler gizlenmiyor.
+      </p>
+      <ul class="fact-row">
+        <li><b>{locations.length}</b><span>konum</span></li>
+        <li><b>{locationsByConfidence.kesin}</b><span>kesin</span></li>
+        <li><b>{locationsByConfidence.muhtemel}</b><span>muhtemel</span></li>
+        <li><b>{locationsByConfidence.gelenek}</b><span>gelenek</span></li>
+        <li><b>{locationsByConfidence.tartismali}</b><span>tartışmalı</span></li>
+      </ul>
+      <p class="lp-hero-acts">
+        <a href="/harita" class="lp-btn lp-btn-s">Haritayı aç</a>
+      </p>
+    </div>
+
+    {/*
+      Baglanti haritayi SARIYOR; `lp-stretch` degil, cunku esneyecek bir
+      metin baglantisi yok — haritanin kendisi tiklanan sey.
+    */}
+    <a href="/harita" class="lp-harita-vis" aria-label={`Kıssa haritası — ${String(locations.length)} konum`}>
+      <HaritaStatik variant="onizleme" />
+    </a>
+  </div>
+</section>
