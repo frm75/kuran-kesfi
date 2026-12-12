@@ -72,7 +72,7 @@ yedek yaşı, disk ve TLS'e bakar; bozulunca/düzelince Telegram'a bir kez yazar
 | Form hız sınırı | `/api/iletisim` 6 istek/dk, taşma 5, aşımda 429 |
 | Servisler | `kuran-iletisim` (127.0.0.1:4380), `kuran-bot` (127.0.0.1:4330) — systemd, `kuran` kullanıcısı, yazabildikleri tek yer `/opt/kuran/var` |
 | Servis anahtarları | `/etc/kuran/iletisim.env`, `/etc/kuran/bot.env` (600 root) |
-| Yedek | her gece 03:20, `/opt/kuran-yedek`, 14 gün — **yalnız bu diskte**; sunucu dışı kopya yok |
+| Yedek | her gece 03:20, `/opt/kuran-yedek`, 14 gün — sunucu dışı kopya betiği kurulu (`kuran-offsite.sh`), **kova bilgisi bekliyor** |
 | Erişim günlüğü | günlük döner, 14 gün saklanır (`/etc/logrotate.d/kuran-nginx`) |
 | JS çalışan adresler | `/harita`, `/kissa/*`, `/dinle/*`, `/gunluk`, `/ara` — gerisi betiksiz; CSP nginx'teki `map $uri $kesif_csp` |
 
@@ -104,7 +104,8 @@ yedek yaşı, disk ve TLS'e bakar; bozulunca/düzelince Telegram'a bir kez yazar
 - **Android uygulaması:** dal `feat/android-uygulama`, devir `DEVIR.md` (o dalda). Birleşme
   `/gizlilik` metni onayı, cihaz testi ve Play hesabına bağlı. Dal `main` ile
   `infra/nginx/kurankesfi.tr.conf` ve `scripts/deploy/deploy.sh` dosyalarında çakışacak.
-- **Sunucu dışı yedek:** özel bir kova ve anahtar gerekiyor (medya kovası herkese açık, olmaz).
+- **Sunucu dışı yedek:** betik hazır (`docs/YEDEK.md` "Sunucu dışı kopya"). Kullanıcıdan gereken: özel R2
+  kovası + yalnız o kovaya yazabilen anahtar (`/etc/kuran/yedek.env`), parolanın sunucu dışı kopyası.
 - **`kadin-erkek-hak` kavram adresi:** başlığı "Sema ve Arz"; yeniden adlandır + 301 ya da ayır.
 - **Açık kaynak ifadesi:** depo özel, sitedeki metinle uyumu.
 

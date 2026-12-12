@@ -14,7 +14,8 @@
 # media/ (4,7 GB) burada YOK: R2'de durur (pnpm media:r2:check).
 #
 # DIKKAT: bu yedek AYNI DISKTE durur. db:reset, bozulma ve yanlis silmeye
-# karsi korur; disk kaybina karsi KORUMAZ. Sunucu disi kopya ayri bir adim.
+# karsi korur; disk kaybina karsi KORUMAZ. Sunucu disi kopyayi sonda
+# kuran-offsite.sh yapar (sifreli, ozel R2 kovasi) — yapilandirildiysa.
 #
 # Kullanim:  scripts/ops/kuran-backup.sh            (cron: /etc/cron.d/kuran-backup)
 # Geri yukleme: docs/YEDEK.md
@@ -98,3 +99,9 @@ find "$DEST" -maxdepth 1 -type d -regextype posix-extended \
   -regex '.*/[0-9]{8}T[0-9]{6}Z' -mtime +"$KEEP_DAYS" -exec rm -rf {} +
 
 log "yedek tamam: $final ($(du -sh "$final" | cut -f1))"
+
+# --- sunucu disi kopya -------------------------------------------------------
+# Yerel yedek TAMAMLANDIKTAN sonra: yukleme dusse bile yerel yedek gecerlidir.
+# Yapilandirilmamissa betik bunu soyler ve 0 doner (bkz. kuran-offsite.sh).
+"$REPO_ROOT/scripts/ops/kuran-offsite.sh" ||
+  die "sunucu disi kopya BASARISIZ (yerel yedek saglam: $final)"

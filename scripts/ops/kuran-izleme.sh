@@ -172,6 +172,26 @@ check_backup() {
   fi
 }
 
+# Sunucu disi kopya (kuran-offsite.sh). Yapilandirilmamissa uyari ATILMAZ:
+# o bilinen bir eksik, ariza degil; --durum ciktisinda gorunur.
+check_offsite() {
+  local conf="${KURAN_OFFSITE_CONF:-/etc/kuran/yedek.env}" marker="$BACKUP_DIR/.offsite-last" age
+  if ! grep -E '^YEDEK_R2_BUCKET=.+' "$conf" >/dev/null 2>&1; then
+    ok yedek-dis "sunucu disi kopya YAPILANDIRILMAMIS (yedek yalniz bu diskte)"
+    return
+  fi
+  if [ ! -f "$marker" ]; then
+    fail yedek-dis "sunucu disi kopya hic yuklenmemis (/var/log/kuran-backup.log)"
+    return
+  fi
+  age=$(( (now - $(stat -c %Y "$marker")) / 3600 ))
+  if [ "$age" -le "$BACKUP_MAX_AGE_HOURS" ]; then
+    ok yedek-dis "sunucu disi kopya $age saat once ($(cat "$marker"))"
+  else
+    fail yedek-dis "sunucu disi kopya $age saat once; yukleme calismiyor (/var/log/kuran-backup.log)"
+  fi
+}
+
 check_disk() {
   local line used mount worst="" worst_used=0
   while read -r used mount; do
@@ -210,6 +230,7 @@ check_bot
 check_nginx
 check_pg
 check_backup
+check_offsite
 check_disk
 check_tls
 
