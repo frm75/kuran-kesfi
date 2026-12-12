@@ -32,7 +32,13 @@
     }
   ],
   "crf": 22,
+  "vp9Crf": 30,
   "files": [
+    {
+      "file": "hero.webm",
+      "bytes": 5255224,
+      "sha256": "102b3e67b626faf8aeeedcae78f8942ddb456a7c3c01cbdc2ade7a267989db52"
+    },
     {
       "file": "hero.mp4",
       "bytes": 9529213,

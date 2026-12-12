@@ -153,6 +153,7 @@ smoke_test() {
   check "/brand/favicon-32.png"    200
   # Hero videosu ve posteri — dusrse tanitim sayfasi bos kutu gosterir.
   check "/media/hero.mp4"          200
+  check "/media/hero.webm"         200
   check "/media/hero-poster.webp"  200
   check "/data/surahs_index.json"  200
   check "/olmayan-bir-adres"       404
@@ -222,10 +223,16 @@ smoke_test() {
   # engellenir. Bir kez oldu (2026-09-04). Bu yuzden CSP'nin kendisi okunuyor.
   header_contains() {
     local path="$1" needle="$2" label="$3"
-    local headers
-    headers="$(curl -sS -D - -o /dev/null --max-time 20 \
-      --retry 3 --retry-delay 1 --retry-all-errors \
-      --resolve "kurankesfi.tr:443:127.0.0.1" "https://kurankesfi.tr$path" 2>/dev/null)" || headers=""
+    local headers="" attempt
+    # curl'un kendi --retry'si burada CALISMAZ: yeniden denerken basliklari
+    # yazdigi stdout'u (boru) basa saramaz ve 23 ile cikar (2026-12-12'de
+    # olculdu). Bu yuzden deneme dongusu elle.
+    for attempt in 1 2 3; do
+      headers="$(curl -sS -D - -o /dev/null --max-time 20 \
+        --resolve "kurankesfi.tr:443:127.0.0.1" "https://kurankesfi.tr$path" 2>/dev/null)" && break
+      headers=""
+      sleep 1
+    done
     if grep -qiF -- "$needle" <<<"$headers"; then
       printf '    %-34s %s\n' "$path" "$label"
     else

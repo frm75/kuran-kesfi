@@ -54,3 +54,18 @@ journalctl -u kuran-izleme -n 30                       # geçmiş turlar
 # Sohbet kimliği yazıldıktan sonra kanalı dene (belirteç ve kimlik ortamdan okunur):
 set -a; . /etc/kuran/bot.env; . /etc/kuran/izleme.env; set +a; scripts/ops/kuran-izleme.sh --deneme
 ```
+
+## Gece yayını (`kuran-gece-yayini`)
+
+`kuran-gece-yayini.timer` her gece 00:05'te `scripts/ops/kuran-gece-yayini.sh` çalıştırır:
+`pnpm build:web` → `pnpm run deploy` (~12 dk). Ana sayfadaki "Kur'an'da bugün" bloğu build
+gününe göre seçildiği için gerekir. Depo `main` dalında değilse, çalışma ağacında commit
+edilmemiş değişiklik varsa ya da başka bir build sürüyorsa **yayınlamaz** ve 1 ile çıkar.
+
+```bash
+cp infra/systemd/kuran-gece-yayini.{service,timer} /etc/systemd/system/ && systemctl daemon-reload
+systemctl enable --now kuran-gece-yayini.timer
+
+systemctl start kuran-gece-yayini      # elle bir tur (bloklar, ~12 dk)
+journalctl -u kuran-gece-yayini -n 40  # son tur
+```

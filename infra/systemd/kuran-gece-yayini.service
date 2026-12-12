@@ -1,0 +1,18 @@
+# /etc/systemd/system/kuran-gece-yayini.service
+# Gece yayini (scripts/ops/kuran-gece-yayini.sh). Kurulum: infra/systemd/README.md
+[Unit]
+Description=kurankesfi.tr gece yayini (build + deploy)
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+# root calisir: yayin koku, nginx yeniden yukleme ve depo root'undur
+# (elle `pnpm run deploy` ile ayni yetki).
+WorkingDirectory=/opt/kuran
+Environment=HOME=/root
+Environment=PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+Environment=CI=1
+ExecStart=/opt/kuran/scripts/ops/kuran-gece-yayini.sh
+TimeoutStartSec=45min
+Nice=10

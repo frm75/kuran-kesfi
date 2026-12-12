@@ -52,6 +52,12 @@ değişiklik elle `ALTER` ile gider; ardından `pnpm lint:schema` temiz çıkmal
 
 ## İşletim (2026-11-20 sertleştirme turu)
 
+**Gece yayını (2026-12-12):** `kuran-gece-yayini.timer` her gece 00:05'te `build:web` + `deploy`
+çalıştırır ("Kur'an'da bugün" bloğu build gününe bağlı). Depo `main`'de değilse ya da çalışma
+ağacı kirliyse **yayınlamaz**; izleme "bugun" denetimi uyarır. Gece yarısına iş bırakırken bunu bil.
+
+**Hero video (2026-12-12):** `hero.webm` (VP9, 5,0 MB) önce, `hero.mp4` (9,1 MB) yedek.
+
 **İzleme (2026-12-12):** `kuran-izleme.timer` beş dakikada bir site, form, bot, nginx, `kuran-pg`,
 yedek yaşı, disk ve TLS'e bakar; bozulunca/düzelince Telegram'a bir kez yazar. Şu anki durum:
 `scripts/ops/kuran-izleme.sh --durum`. Sohbet kimliği boşsa yalnız günlüğe yazar
@@ -99,8 +105,6 @@ yedek yaşı, disk ve TLS'e bakar; bozulunca/düzelince Telegram'a bir kez yazar
   `/gizlilik` metni onayı, cihaz testi ve Play hesabına bağlı. Dal `main` ile
   `infra/nginx/kurankesfi.tr.conf` ve `scripts/deploy/deploy.sh` dosyalarında çakışacak.
 - **Sunucu dışı yedek:** özel bir kova ve anahtar gerekiyor (medya kovası herkese açık, olmaz).
-- **Hero video boyutu:** 9,1 MB. Aynı kalitede küçülmüyor (ölçüldü, 2026-11-20);
-  VP9 crf 30 + H.264 yedek ≈ yarı boyut, hafif doku kaybıyla.
 - **`kadin-erkek-hak` kavram adresi:** başlığı "Sema ve Arz"; yeniden adlandır + 301 ya da ayır.
 - **Açık kaynak ifadesi:** depo özel, sitedeki metinle uyumu.
 

@@ -93,6 +93,25 @@ check_site() {
   if [ "$code" = "200" ]; then ok site "ana sayfa 200"; else fail site "ana sayfa HTTP $code"; fi
 }
 
+# Ana sayfadaki "Kur'an'da bugun" blogu build gunune gore secilir; gece yayini
+# (kuran-gece-yayini.timer, 00:05) calismazsa eski tarihte kalir ve kimse
+# hata almaz. Saat 01:00'e kadar denetlenmez: yayin o sirada suruyor olabilir.
+check_today() {
+  local months=(Ocak Şubat Mart Nisan Mayıs Haziran Temmuz Ağustos Eylül Ekim Kasım Aralık)
+  local today page
+  if [ "$(date +%-H)" -lt 1 ]; then
+    ok bugun "gece yayini penceresi; denetlenmedi"
+    return
+  fi
+  today="$(date +%-d) ${months[$(( $(date +%-m) - 1 ))]} $(date +%Y)"
+  page="$(curl -s --max-time 20 "$SITE_URL/" 2>/dev/null)" || page=""
+  if grep -F -- "$today —" <<<"$page" >/dev/null; then
+    ok bugun "\"Kur'an'da bugun\" guncel ($today)"
+  else
+    fail bugun "\"Kur'an'da bugun\" blogu bugunun tarihini ($today) tasimiyor; gece yayini calismamis olabilir (journalctl -u kuran-gece-yayini)"
+  fi
+}
+
 check_form() {
   local body
   body="$(curl -s --max-time 10 "$FORM_URL" 2>/dev/null)" || body=""
@@ -185,6 +204,7 @@ check_tls() {
 }
 
 check_site
+check_today
 check_form
 check_bot
 check_nginx

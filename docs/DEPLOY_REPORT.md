@@ -1025,3 +1025,11 @@ Kurulan: `/etc/systemd/system/kuran-izleme.service` + `kuran-izleme.timer` (etki
 
 Kaldırmak için: `systemctl disable --now kuran-izleme.timer`, iki birim dosyasını ve
 `/var/lib/kuran-izleme` dizinini sil.
+
+## Gece yayını ve hero WebM (2026-12-12)
+
+Kurulan: `/etc/systemd/system/kuran-gece-yayini.service` + `.timer` (etkin, her gece 00:05).
+`kuran-izleme` betiğine "bugun" denetimi eklendi (ana sayfadaki tarih bugünün tarihi mi).
+Hero videosuna VP9 kodlaması eklendi (`/media/hero.webm`, 5,0 MB); `hero.mp4` bayt bayt aynı
+kaldı ve yedek kaynak olarak duruyor. nginx değişmedi (`video/webm` MIME türü ve
+`media-src 'self'` zaten vardı). Yeni paket yok (ffmpeg'de libvpx-vp9 mevcut).

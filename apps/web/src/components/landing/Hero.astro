@@ -35,6 +35,12 @@ import { turkishAuthors, englishAuthors, defaultAuthor, heroVerse, heroTranslati
     aria-hidden="true"
     tabindex="-1"
   >
+    {/*
+      Sıra önemli: tarayıcı çözebildiği İLK kaynağı alır. WebM (VP9) aynı
+      kesimin yaklaşık yarı boyutlu kodlaması; çözemeyen tarayıcı MP4'e düşer
+      (bkz. scripts/media/build_media.ts, "WebM (VP9)").
+    */}
+    <source src="/media/hero.webm" type="video/webm" />
     <source src="/media/hero.mp4" type="video/mp4" />
   </video>
   <div class="lp-hero-veil" aria-hidden="true"></div>

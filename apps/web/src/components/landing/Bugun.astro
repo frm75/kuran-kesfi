@@ -9,8 +9,10 @@ import { surahs, totals, defaultAuthor } from "~/lib/landing";
  * "Kur'an'da Bugün" — build gününe göre seçilir.
  *
  * Sunucu tarafı kod yok; site tamamen statik. Bu yüzden ayet BUILD anında
- * seçilir ve bir sonraki build'e kadar aynı kalır. Sayfada bu açıkça yazıyor;
- * "her gün değişir" denip değişmemesi yalan olurdu.
+ * seçilir ve bir sonraki build'e kadar aynı kalır. "Her gece değişir" sözünü
+ * tutan şey gece yayınıdır (`scripts/ops/kuran-gece-yayini.sh`, 00:05); o
+ * çalışmazsa `kuran-izleme` "bugun" denetimi uyarır. Zamanlayıcı kaldırılırsa
+ * sayfadaki cümle de değişmeli — yoksa yalan olur.
  */
 const buildDate = new Date();
 const dayOfYear = Math.floor(
@@ -83,7 +85,7 @@ const featuredDateLabel = buildDate.toLocaleDateString("tr-TR", {
           <a href={`/${featured.surahSlug}`}>{featured.surahNameTr} suresini aç</a>
         </p>
         <p class="lp-note">
-          Site tamamen statiktir; bu ayet her yeni yayında değişir, saat başı değil.
+          Site tamamen statiktir; bu ayet her gece yeni yayınla değişir, saat başı değil.
         </p>
       </div>
     </div>
