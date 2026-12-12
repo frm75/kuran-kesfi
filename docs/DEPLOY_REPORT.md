@@ -928,7 +928,7 @@ Lisanslar `sdkmanager --licenses` ile kabul edildi. Hiçbir servis başlatılmad
 
 ---
 
-# Bekleyen canlı uygulama — nginx (Android Task 6, 2026-11-20)
+# nginx — Android kuralları (Task 6, 2026-11-20; yeniden uygulama 2026-12-12)
 
 Depodaki `infra/nginx/kurankesfi.tr.conf` değişti. **nginx 2026-11-20'de canlıya uygulandı** (yedek: `kurankesfi.tr.conf.bak.20261120`). Değişiklikler:
 
@@ -939,7 +939,7 @@ Depodaki `infra/nginx/kurankesfi.tr.conf` değişti. **nginx 2026-11-20'de canl�
 Uygulama sırası: yedek `/www/server/panel/vhost/nginx/kurankesfi.tr.conf.bak.20261120` → depo dosyasını kopyala → `nginx -t` → reload → `pnpm build` → `pnpm run deploy` (duman testi yeni CSP/PP satırlarını denetler).
 `/gizlilik` metni kullanıcı onayıyla kesinleşti (2026-11-20); DOĞRULA yorumları kalmadı.
 
-**Logrotate (bekliyor):** gizlilik sayfası erişim günlükleri için 30 gün taahhüt eder. Kurulum:
+**Logrotate (kuruldu 2026-11-20, `/etc/logrotate.d/kurankesfi.tr`):** gizlilik sayfası erişim günlükleri için 30 gün taahhüt eder. Kurulum:
 `sudo cp infra/logrotate/kurankesfi.tr /etc/logrotate.d/kurankesfi.tr` ardından `sudo logrotate -d /etc/logrotate.d/kurankesfi.tr` ile deneme.
 İletişim mesajlarının 90 günlük silmesi `apps/iletisim` içinde kodda uygulanır; servisin yeniden başlatılması gerekir.
 
@@ -1072,3 +1072,17 @@ Kurulan: `/etc/kuran/yedek.env` (`600 root`; üretilmiş `YEDEK_PASSPHRASE`, bo�
 Yeni betik `scripts/ops/kuran-offsite.sh`; `kuran-backup.sh` sonunda çağırır, `kuran-izleme`
 "yedek-dis" denetimi izler. Yeni paket yok (`gpg`, `curl --aws-sigv4` mevcut). Kova bilgileri
 girilene kadar betik bir şey yüklemez. Ayrıntı `docs/YEDEK.md`.
+
+## Android dalı `main`'e birleşti (2026-12-12)
+
+`feat/android-uygulama` `main`'e alındı (`0b0a896`) ve yayınlandı (`20261212T082407Z`, 14 401 sayfa).
+2026-11-20'de dal kendi worktree'sinden yayınlanmış, sonraki `main` yayınları `/ibadet`, `/gizlilik`
+ve `/sw.js`'i düşürmüş, canlı nginx de `main`'deki dosyaya dönmüştü; ikisi de geri geldi.
+
+- **nginx yeniden uygulandı:** yedek `kurankesfi.tr.conf.bak.20261212`, `nginx -t` temiz, reload;
+  canlı dosya depodakiyle bayt bayt aynı. `/ibadet` → `geolocation=(self)`, `/sw.js` → `no-cache`.
+- **`kuran-iletisim` yeniden başlatıldı:** 90 günlük silme (`purgeOld`) artık çalışan kodda.
+- **Yeni bağımlılık** (`apps/web`): `adhan`, `@capacitor/core`, `@capacitor/geolocation`,
+  `@capacitor/local-notifications`, `@capacitor/preferences`. Sistem paketi kurulmadı.
+- Tarayıcı denetimi (canlı, 390 px): `/ibadet` ve dört alt sayfası + `/gizlilik` 0 hata; service
+  worker kaydoluyor; ana sayfa videosu `hero.webm`.
