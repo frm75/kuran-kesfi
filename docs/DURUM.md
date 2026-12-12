@@ -52,6 +52,11 @@ değişiklik elle `ALTER` ile gider; ardından `pnpm lint:schema` temiz çıkmal
 
 ## İşletim (2026-11-20 sertleştirme turu)
 
+**İzleme (2026-12-12):** `kuran-izleme.timer` beş dakikada bir site, form, bot, nginx, `kuran-pg`,
+yedek yaşı, disk ve TLS'e bakar; bozulunca/düzelince Telegram'a bir kez yazar. Şu anki durum:
+`scripts/ops/kuran-izleme.sh --durum`. Sohbet kimliği boşsa yalnız günlüğe yazar
+(`infra/systemd/README.md`).
+
 | Konu | Durum |
 |---|---|
 | Yayın | `/www/wwwroot/kurankesfi.tr/releases/<UTC>` + atomik `current` bağı; son 3 yayın saklanır; sahip `root:root` |

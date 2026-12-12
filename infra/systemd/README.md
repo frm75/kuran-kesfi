@@ -34,3 +34,23 @@ pnpm --filter @kuran/iletisim build && systemctl restart kuran-iletisim   # kod 
 journalctl -u kuran-iletisim -n 50                                          # günlük
 curl -s http://127.0.0.1:4380/api/iletisim/durum                            # sağlık
 ```
+
+## İzleme (`kuran-izleme`)
+
+`kuran-izleme.timer` beş dakikada bir `scripts/ops/kuran-izleme.sh` çalıştırır (root, yalnız okur;
+durum `/var/lib/kuran-izleme`). Baktıkları: ana sayfa, form arka ucu + SMTP + bırakılan posta,
+bot, nginx, `kuran-pg`, son yedeğin yaşı, disk, TLS bitiş tarihi. Bir denetim art arda iki tur
+düşünce **bir kez** bildirir, 24 saatte bir hatırlatır, düzelince yine bir kez bildirir.
+
+Bildirim Telegram'a, mevcut botla gider. Sohbet kimliği `/etc/kuran/izleme.env` içinde
+(`IZLEME_TELEGRAM_CHAT_ID=`); **boşsa yalnız günlüğe yazar.**
+
+```bash
+cp infra/systemd/kuran-izleme.{service,timer} /etc/systemd/system/ && systemctl daemon-reload
+systemctl enable --now kuran-izleme.timer
+
+scripts/ops/kuran-izleme.sh --durum                    # şu anki durum, bildirim atmaz
+journalctl -u kuran-izleme -n 30                       # geçmiş turlar
+# Sohbet kimliği yazıldıktan sonra kanalı dene (belirteç ve kimlik ortamdan okunur):
+set -a; . /etc/kuran/bot.env; . /etc/kuran/izleme.env; set +a; scripts/ops/kuran-izleme.sh --deneme
+```

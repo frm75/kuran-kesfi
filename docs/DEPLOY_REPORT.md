@@ -1015,3 +1015,13 @@ canlı = depo.
 ekledi (`attempts`, `last_attempt_at`). Öncesinde servis durdurulup veritabanı yedeklendi:
 `/opt/kuran/var/iletisim.sqlite{,-wal,-shm}.bak.20261212`. Yeni paket, servis, cron ya da
 yapılandırma anahtarı yok.
+
+## İzleme ve uyarı (2026-12-12)
+
+Kurulan: `/etc/systemd/system/kuran-izleme.service` + `kuran-izleme.timer` (etkin, 5 dk),
+`/etc/kuran/izleme.env` (600 root, `IZLEME_TELEGRAM_CHAT_ID` boş), durum dizini
+`/var/lib/kuran-izleme`. Yeni paket yok (curl, jq, openssl, docker mevcut). Betik
+`scripts/ops/kuran-izleme.sh`; root çalışır, yalnız okur. İlk tur: 10 denetim temiz.
+
+Kaldırmak için: `systemctl disable --now kuran-izleme.timer`, iki birim dosyasını ve
+`/var/lib/kuran-izleme` dizinini sil.

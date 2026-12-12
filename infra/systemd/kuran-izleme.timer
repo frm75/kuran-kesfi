@@ -1,0 +1,11 @@
+# /etc/systemd/system/kuran-izleme.timer
+[Unit]
+Description=kurankesfi.tr izleme — bes dakikada bir
+
+[Timer]
+OnBootSec=3min
+OnUnitActiveSec=5min
+AccuracySec=30s
+
+[Install]
+WantedBy=timers.target
