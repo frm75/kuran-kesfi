@@ -1008,3 +1008,10 @@ göç o gün değişmiş, canlıya uygulanmamıştı.
 `kuran_schema_check` adlı geçici veritabanı kurar, iş bitince siler. Kolon sırası, enum etiket
 sırası ve `import_state` tablosu (kodda kurulur) bilerek karşılaştırma dışıdır. Sonuç: 778 nesne,
 canlı = depo.
+
+## İletişim formu — posta yeniden deneme (2026-12-12)
+
+`kuran-iletisim` yeni kodla yeniden başlatıldı. Servis açılışta `message` tablosuna iki sütun
+ekledi (`attempts`, `last_attempt_at`). Öncesinde servis durdurulup veritabanı yedeklendi:
+`/opt/kuran/var/iletisim.sqlite{,-wal,-shm}.bak.20261212`. Yeni paket, servis, cron ya da
+yapılandırma anahtarı yok.
